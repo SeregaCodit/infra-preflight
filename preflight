@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+
+set -u
+
+ROOT="$(
+    cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P
+)" || exit 1
+
+APP="$ROOT/dist/hermes-preflight.pyz"
+
+if [[ ! -f "$APP" ]]; then
+
+    echo "[ERROR] Portable application missing."
+    echo "Run: python3 -B build.py"
+
+    exit 1
+
+fi
+
+exec python3 -B "$APP" "$@"

@@ -1,0 +1,66 @@
+# Python bytecode and cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+*.whl
+*.pyz
+*.zip
+
+# Test and coverage artifacts
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.mypy_cache/
+.ruff_cache/
+
+# Local configuration
+/configs/*
+!/configs/default.yaml
+!/configs/examples/
+!/configs/examples/**
+
+/config/
+/system-check.yaml
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Diagnostic reports and logs
+/reports/
+/logs/
+*.log
+
+# Local backups and migration scripts
+/.backups/
+/backups/
+/bootstrap-*.sh
+/upgrade-*.py
+*.bak
+*.old
+*.orig
+
+# IDE settings
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Operating system files
+.DS_Store
+Thumbs.db

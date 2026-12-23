@@ -1,0 +1,84 @@
+# ============================================================
+# Hermes Preflight
+# Configuration schema 2.0
+#
+# Standard GPU workstation requirements.
+# Memory and disk values use GiB.
+#
+# Supported security policies:
+#   off
+#   info
+#   warning
+#   error
+#   incompatible
+# ============================================================
+
+version: "2.0"
+
+logging:
+  level: 3
+  color: "auto"
+
+system:
+  os: "ubuntu"
+  architecture: "amd64"
+  min_version: "22.04"
+  min_kernel: "5.15"
+  allow_wsl: true
+  min_wsl_version: "2.1.5"
+
+cpu:
+  min_threads: 8
+  require_avx2: true
+
+memory:
+  min_total_gib: 16
+  min_available_gib: 8
+  min_swap_gib: 0
+
+storage:
+  path: "/"
+  min_free_gib: 50
+
+docker:
+  required: true
+  min_version: "27.0"
+  min_api: "1.44"
+  require_compose: true
+  min_compose: "2.24"
+  require_buildx: true
+  require_cgroups_v2: true
+  min_cpu: 8
+  min_ram_gib: 16
+
+gpu:
+  required: true
+  min_count: 1
+  min_vram_gib: 16
+  min_free_vram_gib: 8
+  min_driver: null
+  require_toolkit: true
+  min_toolkit: "1.17"
+  require_runtime: true
+  target_cuda: "12.8"
+  require_host_cuda: false
+
+security:
+  apparmor: "warning"
+  seccomp: "warning"
+  secure_boot: "info"
+
+wsl:
+  auto_detect_version: true
+  inspect_windows_resources: true
+
+diagnostics:
+  docker_api: true
+  nvidia_smi: true
+  check_kernel: true
+  check_reboot: true
+  check_packages: true
+  check_repositories: true
+  check_dpkg: true
+  check_network: true
+  check_security: true
