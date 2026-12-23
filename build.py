@@ -165,6 +165,9 @@ with tempfile.TemporaryDirectory(
         for name in [
             "README.md",
             "CHANGELOG.md",
+            "CONTRIBUTING.md",
+            "SECURITY.md",
+            "LICENSE",
             "Makefile",
             "build.py",
             "preflight",
@@ -176,6 +179,36 @@ with tempfile.TemporaryDirectory(
 
             if path.is_file():
                 output.write(path, f"{prefix}/{name}")
+
+        # Include the reviewed documentation files.
+        # Personal Markdown files are excluded.
+        for name in [
+            "docs/README.md",
+            "docs/architecture.md",
+            "docs/automation.md",
+            "docs/cli-reference.md",
+            "docs/configuration.md",
+            "docs/development.md",
+            "docs/diagnostics.md",
+            "docs/docker.md",
+            "docs/installation.md",
+            "docs/nvidia.md",
+            "docs/references.md",
+            "docs/roadmap.md",
+            "docs/security.md",
+            "docs/troubleshooting.md",
+            "docs/wsl.md",
+        ]:
+
+            path = ROOT / name
+
+            if not path.is_file():
+
+                raise FileNotFoundError(
+                    f"Required documentation missing: {name}"
+                )
+
+            output.write(path, f"{prefix}/{name}")
 
         for folder in [SRC, ROOT / "tests"]:
 
