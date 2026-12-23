@@ -1,123 +1,451 @@
 # Hermes Preflight
 
-**Version:** 0.2.0  
-**Configuration schema:** 2.0  
-**Report schema:** 2.0  
-**Project:** HermesBase  
-**Language:** Python 3.10+  
-**Platforms:** Ubuntu Linux and Ubuntu on WSL 2  
-**External Python runtime dependencies:** None  
-**Status:** Early Development
+**Infrastructure readiness diagnostics for Docker-based AI workloads.**
+
+![Version](https://img.shields.io/badge/version-0.2.0-blue)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![Platform](https://img.shields.io/badge/platform-Ubuntu-orange)
+![WSL](https://img.shields.io/badge/WSL-2-blue)
+![Docker](https://img.shields.io/badge/Docker-supported-2496ED)
+![NVIDIA](https://img.shields.io/badge/NVIDIA-supported-76B900)
+![Dependencies](https://img.shields.io/badge/Python_dependencies-none-green)
+![Status](https://img.shields.io/badge/status-early_development-yellow)
 
 ---
 
 ## Overview
 
-Hermes Preflight is a portable infrastructure diagnostic utility
-designed to evaluate whether a computer satisfies the requirements
-for deploying Docker-based services, local AI applications,
-GPU-accelerated workloads, and AI agent infrastructure.
+Hermes Preflight is a portable, configuration-driven infrastructure diagnostic utility for evaluating computer readiness before deploying Docker-based applications, local AI agents, language models, and GPU-accelerated workloads.
 
-The application is designed for repeatable assessments on new,
-existing, and recently upgraded systems.
+It collects system information, compares detected capabilities against configurable requirements, identifies incompatibilities, and provides actionable diagnostic guidance.
 
-Hermes Preflight collects system information, compares detected
-values against configurable requirements, identifies potential
-problems, and provides human-readable diagnostic guidance.
+The application is designed for repeatable infrastructure assessments on new computers, existing installations, and recently upgraded operating systems.
 
-The application does not automatically repair detected problems.
+Typical use cases include:
 
----
+- Preparing a new AI workstation.
+- Evaluating a laptop for local AI development.
+- Verifying infrastructure after an Ubuntu upgrade.
+- Checking Docker Engine compatibility.
+- Diagnosing NVIDIA driver and container integration problems.
+- Comparing hardware resources against application requirements.
+- Evaluating resource allocation inside WSL 2.
+- Automating infrastructure readiness checks.
+- Preparing infrastructure for deployment of AI agent teams.
 
-## Table of Contents
+Hermes Preflight is developed as part of the **HermesBase** project.
 
-- [1. Getting Started](#1-getting-started)
-- [2. Installation and Distribution](#2-installation-and-distribution)
-- [3. Main Features](#3-main-features)
-- [4. Project Structure](#4-project-structure)
-- [5. Command-Line Interface](#5-command-line-interface)
-- [6. Configuration](#6-configuration)
-- [7. Configuration Reference](#7-configuration-reference)
-- [8. Security Policies](#8-security-policies)
-- [9. Logging and Output](#9-logging-and-output)
-- [10. Diagnostic Statuses](#10-diagnostic-statuses)
-- [11. Exit Codes](#11-exit-codes)
-- [12. Diagnostic Guidance](#12-diagnostic-guidance)
-- [13. Docker Diagnostics](#13-docker-diagnostics)
-- [14. NVIDIA and CUDA](#14-nvidia-and-cuda)
-- [15. WSL 2 Support](#15-wsl-2-support)
-- [16. Compatibility Matrices](#16-compatibility-matrices)
-- [17. JSON and Automation](#17-json-and-automation)
-- [18. Building and Testing](#18-building-and-testing)
-- [19. Troubleshooting](#19-troubleshooting)
-- [20. Security and Privacy](#20-security-and-privacy)
-- [21. Known Limitations](#21-known-limitations)
-- [22. Development Guidelines](#22-development-guidelines)
-- [23. Roadmap](#23-roadmap)
-- [24. References](#24-references)
+### Project information
+
+| Property | Value |
+|---|---|
+| Current version | 0.2.0 |
+| Configuration schema | 2.0 |
+| JSON report schema | 2.0 |
+| Language | Python |
+| Minimum Python version | 3.10 |
+| External Python runtime dependencies | None |
+| Primary platforms | Ubuntu Linux, Ubuntu on WSL 2 |
+| Configuration format | Restricted YAML |
+| Output formats | Console, JSON |
+| Diagnostic behavior | Read-only |
+| Internet connection during diagnostics | Not required |
+| Docker image required | No |
+| Root privileges required | No |
+| Development status | Early development |
 
 ---
 
-# 1. Getting Started
+## Quick Start
 
-## 1.1 Requirements
+### 1. Clone the repository
 
-To run Hermes Preflight, you need:
+```bash
+git clone https://github.com/SeregaCodit/hermes-preflight.git
 
-- A Linux environment.
-- Python 3.10 or later.
-- Access to the relevant system information.
-- Standard Linux command-line utilities.
+cd hermes-preflight
+```
 
-Docker and NVIDIA software are required only when their corresponding
-diagnostic requirements are enabled.
-
-No external Python libraries are required.
-
-Check the installed Python version:
+### 2. Check Python
 
 ```bash
 python3 --version
 ```
 
-## 1.2 Quick Start Using the Portable Application
+Python 3.10 or later is required.
 
-The simplest deployment consists of two files:
+### 3. Build the application
+
+```bash
+python3 -B build.py
+```
+
+Alternatively, if GNU Make is installed:
+
+```bash
+make build
+```
+
+The build process validates the configuration, executes automated tests, and creates the portable application and release archive.
+
+### 4. Validate the configuration
+
+```bash
+./preflight --config configs/default.yaml --validate-config
+```
+
+Expected output:
 
 ```text
-hermes-preflight.pyz
-system-check.yaml
+[OK] Configuration valid. Effective schema: 2.0
 ```
 
-Copy these files to the target computer.
-
-Open a terminal in their directory and execute:
+### 5. Run diagnostics
 
 ```bash
-python3 hermes-preflight.pyz
+./preflight --config configs/default.yaml --log-level 3
 ```
 
-The application automatically loads `system-check.yaml` from
-the same directory as the portable application.
-
-If the external configuration is missing, the embedded default
-configuration is used.
-
-## 1.3 Quick Start Using the Source Archive
-
-Extract the release archive:
+For a shorter report:
 
 ```bash
-unzip hermes-preflight-0.2.0.zip
+./preflight --config configs/default.yaml --log-level 2
 ```
 
-Enter the extracted directory:
+For a compact list of detected issues:
 
 ```bash
-cd hermes-preflight-0.2.0
+./preflight --config configs/default.yaml --log-level 2 --brief
 ```
 
-Check the application version:
+### 6. Review the result
+
+The final section of the report contains the infrastructure assessment and deployment recommendation.
+
+Example:
+
+```text
+[RESULT] READY_WITH_WARNINGS
+[DEPLOYMENT] REVIEW_REQUIRED
+Exit code: 3
+```
+
+| Result | Meaning |
+|---|---|
+| `READY` | Configured infrastructure requirements passed |
+| `READY_WITH_WARNINGS` | Review detected warnings before deployment |
+| `INCOMPATIBLE` | One or more configured requirements are violated |
+| `FAILED` | Diagnostic errors were detected |
+| `INCOMPLETE` | Additional verification is required |
+
+> [!IMPORTANT]
+> The standard configuration represents a GPU workstation with at least 16 GiB of RAM and 16 GiB of GPU memory.
+>
+> Adjust the configuration to match the requirements of your actual workload before using the result as a deployment decision.
+
+> [!NOTE]
+> Infrastructure readiness does not guarantee successful application deployment.
+> Hermes Preflight 0.2.0 does not execute containers, perform CUDA computations, or load AI models.
+
+---
+
+## Table of Contents
+
+- [1. Project Objectives](#1-project-objectives)
+- [2. Main Features](#2-main-features)
+- [3. Supported Environments](#3-supported-environments)
+- [4. Installation and Distribution](#4-installation-and-distribution)
+- [5. Project Structure](#5-project-structure)
+- [6. Command-Line Interface](#6-command-line-interface)
+- [7. Configuration](#7-configuration)
+- [8. Configuration Reference](#8-configuration-reference)
+- [9. Security Policies](#9-security-policies)
+- [10. Logging and Output](#10-logging-and-output)
+- [11. Diagnostic Statuses](#11-diagnostic-statuses)
+- [12. Exit Codes](#12-exit-codes)
+- [13. Diagnostic Guidance](#13-diagnostic-guidance)
+- [14. Ubuntu Diagnostics](#14-ubuntu-diagnostics)
+- [15. Docker Diagnostics](#15-docker-diagnostics)
+- [16. NVIDIA and CUDA](#16-nvidia-and-cuda)
+- [17. WSL 2 Support](#17-wsl-2-support)
+- [18. Compatibility Matrices](#18-compatibility-matrices)
+- [19. JSON and Automation](#19-json-and-automation)
+- [20. Building and Testing](#20-building-and-testing)
+- [21. Updating the Application](#21-updating-the-application)
+- [22. Troubleshooting](#22-troubleshooting)
+- [23. Security and Privacy](#23-security-and-privacy)
+- [24. Known Limitations](#24-known-limitations)
+- [25. Development Guidelines](#25-development-guidelines)
+- [26. Roadmap](#26-roadmap)
+- [27. Contributing](#27-contributing)
+- [28. References](#28-references)
+
+---
+
+# 1. Project Objectives
+
+Deploying containerized AI applications frequently requires verification of multiple independent infrastructure components.
+
+A computer may have sufficient physical hardware while still being unable to satisfy deployment requirements because of configuration problems, incompatible software versions, missing drivers, or virtualization restrictions.
+
+Common examples include:
+
+- Docker Engine installed but inaccessible to the current user.
+- Docker packages originating from an older Ubuntu release.
+- NVIDIA hardware detected without an operational driver.
+- NVIDIA drivers installed for a different kernel.
+- NVIDIA Container Toolkit missing.
+- Insufficient GPU memory.
+- Insufficient memory allocated to WSL 2.
+- Docker API incompatibility.
+- Missing CPU instruction set extensions.
+- Insufficient filesystem capacity.
+- Unsupported or unavailable kernel security mechanisms.
+- Pending operating system maintenance.
+- Incomplete package management operations.
+
+Hermes Preflight provides a single diagnostic entry point for evaluating these conditions.
+
+The main objectives are:
+
+1. Collect relevant infrastructure information.
+2. Compare detected values with configurable requirements.
+3. Identify deployment blockers.
+4. Explain the impact of detected problems.
+5. Provide commands for further investigation.
+6. Produce a consistent infrastructure readiness assessment.
+7. Support integration with automated deployment workflows.
+8. Avoid automatic system modifications.
+
+## Diagnostic workflow
+
+```mermaid
+flowchart TD
+    A["Load configuration"] --> B["Validate configuration"]
+    B --> C["Collect system information"]
+    C --> D["Inspect Docker and GPU"]
+    D --> E["Evaluate requirements"]
+    E --> F["Generate diagnostic guidance"]
+    F --> G["Calculate subsystem statuses"]
+    G --> H["Generate final report"]
+    H --> I["Return exit code"]
+```
+
+---
+
+# 2. Main Features
+
+## 2.1 Operating System
+
+- Ubuntu distribution detection.
+- Distribution version detection.
+- Linux kernel version comparison.
+- CPU architecture verification.
+- Native Linux and WSL environment detection.
+- Installed kernel discovery.
+- Reboot requirement inspection.
+- Package management diagnostics.
+- Repository suite inspection.
+- Distribution and package compatibility diagnostics.
+
+## 2.2 Hardware Resources
+
+- CPU model detection.
+- Logical CPU availability.
+- AVX2 availability.
+- Total system memory.
+- Available system memory.
+- Swap capacity.
+- Filesystem detection.
+- Available storage capacity.
+- Docker storage filesystem inspection.
+
+## 2.3 Linux Infrastructure
+
+- Linux namespaces.
+- Control groups.
+- Cgroups v2 controllers.
+- IPv4 forwarding status.
+- AppArmor availability.
+- Seccomp availability.
+- Secure Boot inspection where supported.
+
+## 2.4 Docker
+
+- Docker CLI detection.
+- Docker Engine API connectivity.
+- Docker Engine version comparison.
+- Docker API version comparison.
+- Docker Compose detection.
+- Docker Buildx detection.
+- Docker Engine operating system.
+- Docker Engine architecture.
+- Docker-visible CPU resources.
+- Docker-visible memory.
+- Docker storage driver.
+- Docker data root.
+- Docker cgroup version.
+- Default container runtime.
+- Registered container runtimes.
+
+## 2.5 NVIDIA GPU
+
+- NVIDIA GPU discovery.
+- GPU model identification.
+- Driver version detection.
+- GPU memory capacity.
+- Available GPU memory.
+- GPU memory utilization.
+- Minimum GPU count verification.
+- NVIDIA Container Toolkit detection.
+- NVIDIA runtime registration.
+- NVIDIA CDI discovery.
+- CUDA driver compatibility baseline comparison.
+
+## 2.6 WSL 2
+
+- Automatic WSL environment detection.
+- WSL package version discovery.
+- Manual WSL version override.
+- Windows physical memory inspection.
+- Windows disk capacity inspection.
+- WSL-visible resource assessment.
+- Environment-specific diagnostic recommendations.
+
+## 2.7 Reporting
+
+- Three logging levels.
+- Human-readable console reports.
+- JSON reports.
+- Configurable terminal colors.
+- Requirement comparison tables.
+- Subsystem status summaries.
+- Diagnostic event statistics.
+- Verification coverage.
+- Deployment recommendations.
+- Process exit codes.
+- Individual diagnostic code explanations.
+
+---
+
+# 3. Supported Environments
+
+Hermes Preflight primarily targets Ubuntu-based environments.
+
+| Environment | Status |
+|---|---|
+| Native Ubuntu Linux | Target environment |
+| Ubuntu on WSL 2 | Target environment |
+| Ubuntu virtual machines | Subject to exposed capabilities |
+| WSL 1 | Unsuitable for the intended local Docker infrastructure |
+| Other Linux distributions | Limited or unverified support |
+| Native Windows Python | Unsupported |
+| macOS | Unsupported |
+
+The application should be executed from a Linux terminal.
+
+For Windows systems, execute it inside the Ubuntu WSL 2 distribution.
+
+## 3.1 Application Requirements
+
+The diagnostic application requires:
+
+- Python 3.10 or later.
+- A Linux environment.
+- Access to relevant system information.
+- Standard Linux command-line utilities.
+
+Additional utilities may be required for individual diagnostic operations.
+
+| Utility | Purpose |
+|---|---|
+| `python3` | Application execution |
+| `bash` | Repository launcher |
+| `git` | Repository cloning and updates |
+| `make` | Optional development commands |
+| `dpkg-query` | Installed package inspection |
+| `dpkg` | Package management diagnostics |
+| `findmnt` | Filesystem inspection |
+| `docker` | Docker Engine diagnostics |
+| `nvidia-smi` | NVIDIA GPU diagnostics |
+| `nvidia-ctk` | NVIDIA CDI inspection |
+| `wsl.exe` | WSL version discovery |
+| `powershell.exe` | Windows resource discovery |
+
+The application can be used to identify missing infrastructure components.
+
+Docker and NVIDIA software do not need to be installed simply to start the diagnostic application.
+
+Missing required components may result in failed, incompatible, or incomplete diagnostic results.
+
+## 3.2 Standard Infrastructure Requirements
+
+The standard workstation configuration defines the following minimum requirements.
+
+| Component | Minimum requirement |
+|---|---|
+| Operating system | Ubuntu 22.04 |
+| Architecture | AMD64 |
+| Linux kernel | 5.15 |
+| WSL package, when applicable | 2.1.5 |
+| Logical CPUs | 8 |
+| AVX2 | Required |
+| Total RAM | 16 GiB |
+| Available RAM | 8 GiB |
+| Free storage | 50 GiB |
+| Docker Engine | 27.0 |
+| Docker API | 1.44 |
+| Docker Compose | 2.24 |
+| Docker Buildx | Required |
+| Cgroups | v2 |
+| Docker CPUs | 8 |
+| Docker memory | 16 GiB |
+| NVIDIA GPUs | 1 |
+| GPU memory | 16 GiB |
+| Available GPU memory | 8 GiB |
+| NVIDIA Container Toolkit | 1.17 |
+| NVIDIA container integration | Required |
+| Target CUDA | 12.8 |
+
+These values describe the requirements of the supplied workstation configuration.
+
+They are configurable and should be reviewed for each deployment.
+
+---
+
+# 4. Installation and Distribution
+
+Hermes Preflight supports several execution methods.
+
+| Method | Recommended use |
+|---|---|
+| Git repository | Development and regular updates |
+| Portable `.pyz` application | Infrastructure diagnostics on target machines |
+| Generated release ZIP | Offline distribution |
+| Direct source execution | Development and debugging |
+| Editable Python installation | Python development environments |
+
+## 4.1 Git Repository
+
+Clone the repository:
+
+```bash
+git clone https://github.com/SeregaCodit/hermes-preflight.git
+```
+
+Enter the project directory:
+
+```bash
+cd hermes-preflight
+```
+
+Build the application:
+
+```bash
+python3 -B build.py
+```
+
+Verify the version:
 
 ```bash
 ./preflight --version
@@ -129,152 +457,90 @@ Expected output:
 0.2.0
 ```
 
-If execution permissions were not preserved during extraction:
-
-```bash
-bash preflight --version
-```
-
-You can also execute the portable application directly:
-
-```bash
-python3 dist/hermes-preflight.pyz --version
-```
-
-## 1.4 First Configuration Validation
-
-Before running diagnostics, validate the configuration:
-
-```bash
-./preflight --validate-config
-```
-
-Expected output:
-
-```text
-[OK] Configuration valid. Effective schema: 2.0
-```
-
-## 1.5 First Infrastructure Assessment
-
-Run the complete diagnostic report:
-
-```bash
-./preflight --log-level 3
-```
-
-Review the following sections:
-
-1. System information.
-2. Diagnostic events.
-3. Infrastructure requirements.
-4. Subsystem status.
-5. Diagnostic event statistics.
-6. Verification coverage.
-7. Overall result.
-8. Deployment assessment.
-
-## 1.6 Create a Machine-Specific Configuration
-
-Create a configuration based on the standard requirements:
-
-```bash
-cp -n configs/default.yaml configs/my-machine.yaml
-```
-
-Edit the configuration:
-
-```bash
-nano configs/my-machine.yaml
-```
-
-Validate it:
-
-```bash
-./preflight \
-    --config configs/my-machine.yaml \
-    --validate-config
-```
-
 Run diagnostics:
-
-```bash
-./preflight --config configs/my-machine.yaml
-```
-
-## 1.7 Make a Configuration the Local Default
-
-After reviewing the configuration, copy it to the portable
-application directory:
-
-```bash
-cp configs/my-machine.yaml dist/system-check.yaml
-```
-
-This command replaces the existing runtime configuration.
-
-Future executions can use:
 
 ```bash
 ./preflight
 ```
 
-The build system preserves an existing runtime configuration.
+The repository launcher executes the generated portable application located inside `dist/`.
 
-## 1.8 Recommended First-Run Workflow
+A fresh Git checkout requires a build before using the launcher.
 
-```mermaid
-flowchart TD
-    A["Obtain release"] --> B["Verify Python"]
-    B --> C["Prepare configuration"]
-    C --> D["Validate configuration"]
-    D --> E["Run full diagnostics"]
-    E --> F{"Result"}
-    F -->|Ready| G["Prepare deployment"]
-    F -->|Warnings| H["Review recommendations"]
-    F -->|Blocked| I["Investigate issues"]
-    H --> J["Repeat diagnostics"]
-    I --> J
-```
+## 4.2 Portable Application
 
----
-
-# 2. Installation and Distribution
-
-## 2.1 Portable Application
+After a successful build, the portable application is available at:
 
 ```text
-hermes-preflight.pyz
+dist/hermes-preflight.pyz
 ```
 
-The Python Zip Application includes:
-
-- Diagnostic logic.
-- Configuration parser.
-- Embedded configuration.
-- Compatibility matrices.
-- Diagnostic guidance catalog.
-- Console reporting.
-- JSON reporting.
-
-The portable application does not require:
-
-- A virtual environment.
-- Python package installation.
-- pip.
-- Docker images.
-- Internet access for standard Linux diagnostics.
-
-A compatible Python interpreter must be available on the target
-machine.
-
-## 2.2 Full Source Distribution
+The external runtime configuration is available at:
 
 ```text
-hermes-preflight-0.2.0.zip
+dist/system-check.yaml
 ```
 
-The full release includes:
+Copy these two files to the target computer.
+
+Open a terminal in the destination directory and execute:
+
+```bash
+python3 hermes-preflight.pyz
+```
+
+To produce a full report:
+
+```bash
+python3 hermes-preflight.pyz --log-level 3
+```
+
+To select a configuration explicitly:
+
+```bash
+python3 hermes-preflight.pyz \
+    --config system-check.yaml
+```
+
+The portable application contains its own Python modules and embedded standard configuration.
+
+An installed Python interpreter is still required.
+
+No additional Python runtime packages are necessary.
+
+## 4.3 Generated Release Archive
+
+The build process generates a versioned archive.
+
+```text
+dist/hermes-preflight-0.2.0.zip
+```
+
+Extract the archive:
+
+```bash
+unzip hermes-preflight-0.2.0.zip
+```
+
+Enter the extracted directory:
+
+```bash
+cd hermes-preflight-0.2.0
+```
+
+Run diagnostics:
+
+```bash
+./preflight
+```
+
+If execution permissions were lost during extraction:
+
+```bash
+bash preflight
+```
+
+The generated release archive includes:
 
 - Source code.
 - Portable application.
@@ -284,26 +550,48 @@ The full release includes:
 - Documentation.
 - Changelog.
 
-Machine-specific configurations are excluded from the standard
-release archive by the build script.
+> [!IMPORTANT]
+> GitHub's **Code → Download ZIP** downloads the repository sources.
+> Run `python3 -B build.py` after extracting that archive.
+>
+> The ZIP generated by `build.py` already includes the portable application.
 
-## 2.3 Optional Python Package Installation
+## 4.4 Direct Source Execution
 
-Developers may install the source package into a virtual environment.
+The application can run directly from the repository without creating a portable build.
+
+```bash
+PYTHONPATH=src \
+python3 -B -m hermes_preflight \
+    --config configs/default.yaml \
+    --log-level 3
+```
+
+This method is useful when developing or debugging changes.
+
+## 4.5 Optional Python Package Installation
+
+Developers may install Hermes Preflight into a virtual environment.
+
+Create the environment:
 
 ```bash
 python3 -m venv .venv
 ```
 
+Activate it:
+
 ```bash
 source .venv/bin/activate
 ```
+
+Install the project:
 
 ```bash
 python3 -m pip install -e .
 ```
 
-Run the installed command:
+Execute the installed command:
 
 ```bash
 hermes-preflight --config configs/default.yaml
@@ -311,119 +599,49 @@ hermes-preflight --config configs/default.yaml
 
 Editable installation may require Python build dependencies.
 
-## 2.4 Artifact Integrity
+## 4.6 Artifact Integrity
 
-The distribution directory contains a checksum manifest.
+The build process creates a checksum manifest:
+
+```text
+dist/SHA256SUMS
+```
+
+Verify generated artifacts:
 
 ```bash
 cd dist
-```
 
-```bash
 sha256sum -c SHA256SUMS
 ```
 
-The manifest covers the files present when the release was built.
+The manifest includes checksums for:
+
+- The portable application.
+- The generated release ZIP.
+- The external runtime configuration.
 
 Editing the external configuration changes its checksum.
 
-Rebuild the release to regenerate the local checksum manifest.
+Rebuilding regenerates the local checksum manifest.
 
-Checksums establish file integrity when compared with a trusted
-reference value.
-
----
-
-# 3. Main Features
-
-## 3.1 Operating System
-
-- Linux distribution identification.
-- Ubuntu release detection.
-- CPU architecture detection.
-- Kernel version validation.
-- Ubuntu kernel baseline comparison.
-- Installed kernel discovery.
-- Pending reboot detection.
-- WSL environment identification.
-- WSL package version comparison.
-
-## 3.2 Package Management
-
-- Installed package inspection.
-- Package database audit.
-- Held package detection.
-- Selected package conflict detection.
-- Ubuntu package release marker comparison.
-- APT repository inspection.
-- Traditional APT source support.
-- Deb822 repository support.
-
-## 3.3 Hardware Resources
-
-- Logical CPU count.
-- Processor model.
-- AVX2 support.
-- Total RAM.
-- Available RAM.
-- Swap capacity.
-- Available disk space.
-- Filesystem type.
-- Available inodes.
-
-## 3.4 Docker
-
-- Docker CLI discovery.
-- Local Docker endpoint selection.
-- Docker API connectivity.
-- Docker Engine version.
-- Docker API compatibility.
-- Docker Compose.
-- Docker Buildx.
-- Docker Engine CPU and RAM.
-- Docker storage information.
-- Docker cgroup version.
-- Docker container runtimes.
-
-## 3.5 NVIDIA GPU
-
-- NVIDIA hardware discovery.
-- Driver availability.
-- Driver version.
-- NVIDIA kernel modules.
-- GPU count.
-- GPU memory capacity.
-- Available GPU memory.
-- NVIDIA Container Toolkit detection.
-- NVIDIA runtime registration.
-- Preliminary CDI discovery.
-- CUDA driver baseline comparison.
-
-## 3.6 Reporting
-
-- Configurable logging levels.
-- Optional terminal colors.
-- Compact reporting.
-- Detailed diagnostic explanations.
-- Detected versus required values.
-- Diagnostic event statistics.
-- Machine-readable JSON.
-- Independent subsystem statuses.
-- Deployment preparation recommendations.
+Checksum verification requires a trusted reference manifest when verifying externally distributed artifacts.
 
 ---
 
-# 4. Project Structure
+# 5. Project Structure
+
+The following structure represents a typical project directory after building the application.
 
 ```text
 hermes-preflight/
+├── .gitignore
 ├── README.md
 ├── CHANGELOG.md
 ├── Makefile
 ├── build.py
 ├── preflight
 ├── pyproject.toml
-├── system-check.yaml
 ├── configs/
 │   └── default.yaml
 ├── src/
@@ -433,14 +651,15 @@ hermes-preflight/
 │       ├── cli.py
 │       ├── common.py
 │       ├── config.py
-│       ├── system.py
+│       ├── compatibility.py
 │       ├── docker.py
+│       ├── environment.py
 │       ├── gpu.py
 │       ├── guidance.py
-│       ├── environment.py
-│       ├── security.py
 │       ├── reporting.py
-│       ├── compatibility.py
+│       ├── security.py
+│       ├── system.py
+│       ├── system-check.yaml
 │       └── compatibility/
 │           ├── ubuntu.json
 │           └── nvidia.json
@@ -455,29 +674,63 @@ hermes-preflight/
     └── SHA256SUMS
 ```
 
-## Module Responsibilities
+The `dist/` directory is generated locally and excluded from version control.
+
+## 5.1 Module Responsibilities
 
 | Module | Responsibility |
 |---|---|
-| `cli.py` | CLI arguments and diagnostic orchestration |
-| `common.py` | Shared functions and diagnostic events |
-| `config.py` | Configuration loading, migration and validation |
-| `system.py` | Linux system diagnostics |
-| `docker.py` | Docker Engine diagnostics |
-| `gpu.py` | NVIDIA GPU and CUDA diagnostics |
-| `guidance.py` | Diagnostic explanations |
-| `environment.py` | WSL, Windows and CDI discovery |
-| `security.py` | Security policy evaluation |
-| `reporting.py` | Console reports and structured comparisons |
-| `compatibility.py` | Compatibility matrix loading |
-| `build.py` | Offline build and release generation |
-| `preflight` | Repository convenience launcher |
+| `__init__.py` | Package version |
+| `__main__.py` | Python module entry point |
+| `cli.py` | Command-line interface and diagnostic orchestration |
+| `common.py` | Shared utilities, report management and version comparisons |
+| `config.py` | Configuration parsing, validation and migration |
+| `compatibility.py` | Compatibility data access |
+| `system.py` | Operating system, hardware and infrastructure checks |
+| `environment.py` | Environment-specific diagnostics and CDI inspection |
+| `docker.py` | Docker Engine and plugin diagnostics |
+| `gpu.py` | NVIDIA GPU and driver diagnostics |
+| `security.py` | Security mechanism assessment |
+| `guidance.py` | Diagnostic explanations and recommendations |
+| `reporting.py` | Console reports, comparisons and structured summaries |
+| `build.py` | Testing, packaging and release generation |
+| `preflight` | Portable application launcher |
+
+## 5.2 Architecture
+
+```mermaid
+flowchart TD
+    A["Command-line interface"] --> B["Configuration"]
+    B --> C["Diagnostic orchestrator"]
+
+    C --> D["System"]
+    C --> E["Environment"]
+    C --> F["Docker"]
+    C --> G["GPU"]
+    C --> H["Security"]
+
+    D --> I["Report"]
+    E --> I
+    F --> I
+    G --> I
+    H --> I
+
+    J["Compatibility data"] --> D
+    J --> G
+
+    I --> K["Diagnostic guidance"]
+    K --> L["Reporting"]
+
+    L --> M["Console"]
+    L --> N["JSON"]
+    L --> O["Exit code"]
+```
 
 ---
 
-# 5. Command-Line Interface
+# 6. Command-Line Interface
 
-## 5.1 General Syntax
+## 6.1 General Syntax
 
 Repository launcher:
 
@@ -491,162 +744,290 @@ Portable application:
 python3 hermes-preflight.pyz [OPTIONS]
 ```
 
-Source repository:
+Direct source execution:
 
 ```bash
-python3 dist/hermes-preflight.pyz [OPTIONS]
+PYTHONPATH=src python3 -B -m hermes_preflight [OPTIONS]
 ```
 
-## 5.2 Argument Reference
+Installed Python package:
 
-| Argument | Accepted Values | Description |
+```bash
+hermes-preflight [OPTIONS]
+```
+
+## 6.2 Argument Reference
+
+| Argument | Value | Description |
 |---|---|---|
-| `--help`, `-h` | None | Display help |
+| `--help` | None | Display available arguments |
 | `--version` | None | Display application version |
-| `--config` | File path | Select configuration |
-| `--log-level` | 1, 2, 3 | Select console verbosity |
-| `--format` | console, json | Select report format |
-| `--color` | auto, always, never | Select color behavior |
-| `--passive` | None | Disable active external diagnostics |
-| `--wsl-version` | Version | Override WSL package detection |
-| `--validate-config` | None | Validate configuration |
-| `--brief` | None | Hide expanded guidance |
-| `--explain` | Code | Explain an issue |
-| `--list-issues` | None | Display the diagnostic catalog |
+| `--config` | File path | Select an external configuration |
+| `--log-level` | `1`, `2`, `3` | Override console logging level |
+| `--format` | `console`, `json` | Select output format |
+| `--color` | `auto`, `always`, `never` | Select terminal color behavior |
+| `--passive` | None | Disable selected active diagnostics |
+| `--wsl-version` | Version | Override detected WSL package version |
+| `--validate-config` | None | Validate configuration without running diagnostics |
+| `--brief` | None | Hide expanded diagnostic guidance |
+| `--explain` | Diagnostic code | Display an individual diagnostic explanation |
+| `--list-issues` | None | List known diagnostic codes |
 
-## 5.3 Display Help
+## 6.3 Display Help
 
 ```bash
 ./preflight --help
 ```
 
-## 5.4 Display Version
+## 6.4 Display Version
 
 ```bash
 ./preflight --version
 ```
 
-## 5.5 Custom Configuration
+## 6.5 Select a Configuration
 
 ```bash
-./preflight --config configs/development.yaml
+./preflight --config configs/default.yaml
 ```
 
-## 5.6 Full Diagnostic Report
+A configuration may be located outside the project directory.
+
+```bash
+./preflight --config "$HOME/my-preflight.yaml"
+```
+
+## 6.6 Full Diagnostic Report
 
 ```bash
 ./preflight --log-level 3
 ```
 
-## 5.7 Compact Report
+Includes system information, diagnostic events, requirement comparisons, subsystem statuses, statistics and verification coverage.
+
+## 6.7 Warnings and Errors
 
 ```bash
-./preflight --brief
+./preflight --log-level 2
 ```
 
-## 5.8 Critical Issues Only
+Includes:
+
+- Warnings.
+- Errors.
+- Incompatibilities.
+- Skipped checks.
+- Final assessment.
+
+## 6.8 Critical Issues Only
 
 ```bash
-./preflight --log-level 1 --brief
+./preflight --log-level 1
 ```
 
-## 5.9 JSON Report
+Includes errors, incompatibilities and the final assessment.
+
+## 6.9 Compact Diagnostic Report
+
+```bash
+./preflight --log-level 2 --brief
+```
+
+The `--brief` argument hides extended explanations while preserving diagnostic messages.
+
+## 6.10 JSON Report
 
 ```bash
 ./preflight --format json
 ```
 
-## 5.10 Disable Terminal Colors
+## 6.11 Disable Terminal Colors
 
 ```bash
 ./preflight --color never
 ```
 
-## 5.11 Passive Diagnostics
+## 6.12 Passive Diagnostics
 
 ```bash
 ./preflight --passive
 ```
 
-## 5.12 Override WSL Version
+Passive mode reduces active interaction with Docker, NVIDIA and Windows interoperability components.
+
+Some required capabilities may remain unverified.
+
+## 6.13 Override WSL Version
 
 ```bash
 ./preflight --wsl-version 3.0.5.0
 ```
 
-## 5.13 Validate Configuration
+Use this option when automatic WSL package version discovery is unavailable.
+
+## 6.14 Validate Configuration
 
 ```bash
-./preflight --validate-config
+./preflight \
+    --config configs/default.yaml \
+    --validate-config
 ```
 
-## 5.14 Explain a Diagnostic Code
+## 6.15 Explain a Diagnostic Code
 
 ```bash
 ./preflight --explain APPARMOR
 ```
 
-```bash
-./preflight --explain GPU_RUNTIME
-```
-
-## 5.15 List Known Diagnostic Codes
+## 6.16 List Diagnostic Codes
 
 ```bash
 ./preflight --list-issues
 ```
 
-Filter the catalog:
+Filter available Docker-related guidance:
 
 ```bash
 ./preflight --list-issues | grep -i docker
 ```
 
+## 6.17 Combine Arguments
+
+```bash
+./preflight \
+    --config configs/default.yaml \
+    --log-level 3 \
+    --color never
+```
+
+Another example:
+
+```bash
+./preflight \
+    --config configs/default.yaml \
+    --log-level 2 \
+    --brief
+```
+
 ---
 
-# 6. Configuration
+# 7. Configuration
 
-## 6.1 Configuration Resolution
+Hermes Preflight uses a restricted YAML configuration format.
 
-Configuration is selected in the following order:
+The configuration defines deployment requirements and diagnostic behavior.
 
-1. Explicit file supplied through `--config`.
-2. `system-check.yaml` beside the application entry point.
+Separate configurations can be maintained for different machines, applications and workloads.
+
+## 7.1 Configuration Resolution
+
+Configuration selection follows this priority:
+
+1. Explicit configuration supplied through `--config`.
+2. External `system-check.yaml` beside the application entry point.
 3. Embedded default configuration.
 
-The repository launcher executes the application inside `dist/`.
+For the repository launcher, the portable application is located inside `dist/`.
 
-Consequently, its automatic external configuration location is:
+Its automatic external configuration is therefore:
 
 ```text
 dist/system-check.yaml
 ```
 
-## 6.2 Configuration Locations
+## 7.2 Configuration Locations
 
 | File | Purpose |
 |---|---|
-| `configs/default.yaml` | Authoritative standard release configuration |
-| `system-check.yaml` | Root configuration template |
-| `dist/system-check.yaml` | Active portable runtime configuration |
-| `configs/my-machine.yaml` | Optional custom configuration |
-| `src/hermes_preflight/system-check.yaml` | Package configuration resource |
+| `configs/default.yaml` | Standard workstation configuration and portable build source |
+| `configs/my-machine.yaml` | User-created configuration |
+| `dist/system-check.yaml` | External portable runtime configuration |
+| `src/hermes_preflight/system-check.yaml` | Python package configuration resource |
+| `system-check.yaml` | Optional root configuration or generated archive template |
 
-The release builder uses `configs/default.yaml` for portable
-embedded defaults.
+The repository launcher does not automatically select the root `system-check.yaml`.
 
-The release builder preserves an existing `dist/system-check.yaml`.
-
-The root configuration is not automatically selected when the
-repository launcher is executed.
-
-To use it explicitly:
+Select it explicitly when required:
 
 ```bash
 ./preflight --config system-check.yaml
 ```
 
-## 6.3 Configuration Schema
+## 7.3 Create a Custom Configuration
+
+Create a local copy of the standard configuration:
+
+```bash
+cp -n configs/default.yaml configs/my-machine.yaml
+```
+
+Edit the file:
+
+```bash
+nano configs/my-machine.yaml
+```
+
+Validate the configuration:
+
+```bash
+./preflight \
+    --config configs/my-machine.yaml \
+    --validate-config
+```
+
+Run diagnostics:
+
+```bash
+./preflight \
+    --config configs/my-machine.yaml
+```
+
+## 7.4 Multiple Machine Configurations
+
+A local configuration directory may contain several independent files.
+
+```text
+configs/
+├── default.yaml
+├── desktop.yaml
+├── laptop-wsl.yaml
+├── development.yaml
+└── production.yaml
+```
+
+Run desktop diagnostics:
+
+```bash
+./preflight --config configs/desktop.yaml
+```
+
+Run laptop diagnostics:
+
+```bash
+./preflight --config configs/laptop-wsl.yaml
+```
+
+Personal configuration files are excluded from Git by the repository's default `.gitignore` rules, except for explicitly tracked files and permitted example directories.
+
+## 7.5 Change the Default Runtime Configuration
+
+After reviewing and validating a custom configuration, it can be selected as the portable application's local default.
+
+```bash
+cp configs/my-machine.yaml dist/system-check.yaml
+```
+
+This command replaces the current external runtime configuration.
+
+Subsequent executions can use:
+
+```bash
+./preflight
+```
+
+The build process preserves an existing `dist/system-check.yaml`.
+
+## 7.6 Configuration Schema
 
 Current schema:
 
@@ -654,40 +1035,41 @@ Current schema:
 version: "2.0"
 ```
 
-Previous schema `1.0` is supported through in-memory migration.
+Configuration schema versions and application versions are maintained independently.
 
-Migration adds default values for:
+The application supports in-memory migration of compatible schema `1.0` configurations.
 
-- Logging color.
-- Security policies.
-- WSL version detection.
-- Windows resource inspection.
+Migration does not modify the original configuration file.
 
-The original configuration file is not modified by migration.
+New configurations should use schema `2.0`.
 
-## 6.4 Supported YAML Syntax
+## 7.7 Supported YAML Syntax
 
-The application uses a restricted YAML-compatible parser.
+Hermes Preflight uses a restricted YAML parser implemented with the Python standard library.
 
-Supported syntax:
+Supported features include:
 
 - Nested mappings.
-- Two spaces per indentation level.
+- Two-space indentation.
 - Double-quoted strings.
-- Nonnegative integers.
+- Non-negative integers.
 - Boolean values.
 - Null values.
 - Full-line comments.
 
-Unsupported syntax:
+Example:
 
-- YAML lists.
-- Inline comments.
-- Anchors and aliases.
-- Multiline strings.
-- Floating-point numeric values.
-- Tab indentation.
-- Unquoted string values.
+```yaml
+logging:
+  level: 3
+  color: "auto"
+
+cpu:
+  min_threads: 8
+  require_avx2: true
+```
+
+Use quoted strings for version numbers.
 
 Correct:
 
@@ -701,29 +1083,35 @@ Incorrect:
 min_version: 27.0
 ```
 
-Correct:
+Avoid:
 
-```yaml
-required: true
-```
+- Tabs.
+- Inline comments.
+- YAML anchors.
+- YAML aliases.
+- Lists.
+- Multiline strings.
+- Floating-point values.
+- Custom YAML tags.
+- Unknown configuration keys.
 
-Incorrect:
+Configuration files must contain all required configuration sections and keys.
 
-```yaml
-required: "true"
-```
+Configuration fragments shown in this documentation illustrate individual settings. Apply them to a complete configuration file.
 
 ---
 
-# 7. Configuration Reference
+# 8. Configuration Reference
 
-## 7.1 Standard Configuration
+## 8.1 Standard Configuration
+
+The standard configuration is available in [configs/default.yaml](configs/default.yaml).
 
 ```yaml
 version: "2.0"
 
 logging:
-  level: 2
+  level: 3
   color: "auto"
 
 system:
@@ -791,122 +1179,199 @@ diagnostics:
   check_security: true
 ```
 
-## 7.2 Logging
+## 8.2 Logging
 
-| Parameter | Type | Purpose |
+| Parameter | Type | Description |
 |---|---|---|
-| `logging.level` | integer | Default logging level |
-| `logging.color` | string | Terminal color policy |
+| `logging.level` | Integer | Default console logging level |
+| `logging.color` | String | Terminal color policy |
 
-## 7.3 Operating System
+Available color policies:
 
-| Parameter | Type | Purpose |
+- `auto`
+- `always`
+- `never`
+
+## 8.3 Operating System
+
+| Parameter | Type | Description |
 |---|---|---|
-| `system.os` | string | Required distribution |
-| `system.architecture` | string | Required CPU architecture |
-| `system.min_version` | string | Minimum distribution version |
-| `system.min_kernel` | string | Minimum kernel version |
-| `system.allow_wsl` | boolean | Permit WSL environments |
-| `system.min_wsl_version` | string | Required WSL package version |
+| `system.os` | String | Required operating system identifier |
+| `system.architecture` | String | Required CPU architecture |
+| `system.min_version` | String | Minimum operating system version |
+| `system.min_kernel` | String | Minimum Linux kernel version |
+| `system.allow_wsl` | Boolean | Permit WSL environments |
+| `system.min_wsl_version` | String | Minimum WSL package version |
 
-## 7.4 CPU
+Example:
 
-| Parameter | Type | Purpose |
+```yaml
+system:
+  os: "ubuntu"
+  architecture: "amd64"
+  min_version: "22.04"
+  min_kernel: "5.15"
+  allow_wsl: true
+  min_wsl_version: "2.1.5"
+```
+
+The WSL package requirement applies to WSL environments.
+
+## 8.4 CPU
+
+| Parameter | Type | Description |
 |---|---|---|
-| `cpu.min_threads` | integer | Minimum logical processors |
-| `cpu.require_avx2` | boolean | Require AVX2 instructions |
+| `cpu.min_threads` | Integer | Minimum logical CPU count |
+| `cpu.require_avx2` | Boolean | Require AVX2 instruction support |
 
-## 7.5 Memory
+Logical CPU count may differ from physical CPU core count.
 
-| Parameter | Type | Behavior |
+Virtual machines and WSL environments may expose fewer CPU resources than the physical host.
+
+## 8.5 Memory
+
+| Parameter | Type | Description |
 |---|---|---|
-| `memory.min_total_gib` | integer | Incompatible below threshold |
-| `memory.min_available_gib` | integer | Warning below threshold |
-| `memory.min_swap_gib` | integer | Warning below threshold |
+| `memory.min_total_gib` | Integer | Minimum visible total RAM |
+| `memory.min_available_gib` | Integer | Minimum currently available RAM |
+| `memory.min_swap_gib` | Integer | Minimum swap capacity |
 
-## 7.6 Storage
+Available memory can change between diagnostic executions.
 
-| Parameter | Type | Purpose |
+A system may satisfy the total memory requirement while failing the available memory requirement.
+
+## 8.6 Storage
+
+| Parameter | Type | Description |
 |---|---|---|
-| `storage.path` | string | Absolute path to inspect |
-| `storage.min_free_gib` | integer | Minimum available capacity |
+| `storage.path` | String | Absolute filesystem path |
+| `storage.min_free_gib` | Integer | Minimum free storage capacity |
 
-The same capacity requirement is applied to the detected
-native Docker storage directory.
+Example:
 
-## 7.7 Docker
+```yaml
+storage:
+  path: "/"
+  min_free_gib: 50
+```
 
-| Parameter | Type | Purpose |
+Applications storing models or datasets on a separate filesystem should use the relevant storage path.
+
+Example:
+
+```yaml
+storage:
+  path: "/mnt/models"
+  min_free_gib: 200
+```
+
+The selected path must exist and be accessible to the diagnostic user.
+
+## 8.7 Docker
+
+| Parameter | Type | Description |
 |---|---|---|
-| `docker.required` | boolean | Require Docker |
-| `docker.min_version` | string | Minimum Docker Engine release |
-| `docker.min_api` | string | Minimum effective API |
-| `docker.require_compose` | boolean | Require Compose |
-| `docker.min_compose` | string | Minimum Compose release |
-| `docker.require_buildx` | boolean | Require Buildx |
-| `docker.require_cgroups_v2` | boolean | Require cgroups v2 |
-| `docker.min_cpu` | integer | Minimum Docker CPU allocation |
-| `docker.min_ram_gib` | integer | Minimum Docker memory allocation |
+| `docker.required` | Boolean | Require Docker infrastructure |
+| `docker.min_version` | String | Minimum Docker Engine version |
+| `docker.min_api` | String | Minimum Docker API version |
+| `docker.require_compose` | Boolean | Require Docker Compose |
+| `docker.min_compose` | String | Minimum Docker Compose version |
+| `docker.require_buildx` | Boolean | Require Docker Buildx |
+| `docker.require_cgroups_v2` | Boolean | Require cgroups v2 |
+| `docker.min_cpu` | Integer | Minimum Docker-visible logical CPUs |
+| `docker.min_ram_gib` | Integer | Minimum Docker-visible RAM |
 
-## 7.8 NVIDIA GPU
+Docker-visible resources are evaluated separately from Linux host resources.
 
-| Parameter | Type | Purpose |
+This distinction is particularly important in virtualized environments.
+
+## 8.8 NVIDIA GPU
+
+| Parameter | Type | Description |
 |---|---|---|
-| `gpu.required` | boolean | Enable GPU requirements |
-| `gpu.min_count` | integer | Minimum GPU count |
-| `gpu.min_vram_gib` | integer | Minimum single-GPU capacity |
-| `gpu.min_free_vram_gib` | integer | Minimum currently free GPU memory |
-| `gpu.min_driver` | string or null | Explicit driver minimum |
-| `gpu.require_toolkit` | boolean | Require NVIDIA Container Toolkit |
-| `gpu.min_toolkit` | string | Toolkit minimum |
-| `gpu.require_runtime` | boolean | Require runtime confirmation |
-| `gpu.target_cuda` | string or null | Target CUDA workload version |
-| `gpu.require_host_cuda` | boolean | Require host CUDA compiler |
+| `gpu.required` | Boolean | Require NVIDIA GPU infrastructure |
+| `gpu.min_count` | Integer | Minimum detected GPU count |
+| `gpu.min_vram_gib` | Integer | Minimum GPU memory capacity on a single GPU |
+| `gpu.min_free_vram_gib` | Integer | Minimum available GPU memory |
+| `gpu.min_driver` | String or null | Explicit minimum NVIDIA driver version |
+| `gpu.require_toolkit` | Boolean | Require NVIDIA Container Toolkit |
+| `gpu.min_toolkit` | String | Minimum NVIDIA Container Toolkit version |
+| `gpu.require_runtime` | Boolean | Require NVIDIA container integration |
+| `gpu.target_cuda` | String | Target CUDA version |
+| `gpu.require_host_cuda` | Boolean | Require host CUDA installation |
 
-## 7.9 WSL
+Example:
 
-| Parameter | Type | Purpose |
+```yaml
+gpu:
+  required: true
+  min_count: 1
+  min_vram_gib: 6
+  min_free_vram_gib: 5
+  min_driver: null
+  require_toolkit: true
+  min_toolkit: "1.17"
+  require_runtime: true
+  target_cuda: "12.8"
+  require_host_cuda: false
+```
+
+## 8.9 WSL
+
+| Parameter | Type | Description |
 |---|---|---|
-| `wsl.auto_detect_version` | boolean | Execute WSL version discovery |
-| `wsl.inspect_windows_resources` | boolean | Query Windows physical RAM and fixed disks |
+| `wsl.auto_detect_version` | Boolean | Attempt automatic WSL package version discovery |
+| `wsl.inspect_windows_resources` | Boolean | Inspect Windows physical resources through interoperability |
 
-## 7.10 Diagnostic Controls
+These settings control WSL-specific information collection.
+
+## 8.10 Diagnostic Controls
 
 | Parameter | Description |
 |---|---|
-| `diagnostics.docker_api` | Allow Docker API queries |
-| `diagnostics.nvidia_smi` | Allow NVIDIA-SMI queries |
-| `diagnostics.check_kernel` | Evaluate Ubuntu kernel baseline |
-| `diagnostics.check_reboot` | Check pending reboot indicators |
-| `diagnostics.check_packages` | Evaluate installed packages |
-| `diagnostics.check_repositories` | Inspect APT sources |
-| `diagnostics.check_dpkg` | Audit package consistency |
+| `diagnostics.docker_api` | Enable Docker Engine API inspection |
+| `diagnostics.nvidia_smi` | Enable NVIDIA-SMI diagnostics |
+| `diagnostics.check_kernel` | Enable additional kernel diagnostics |
+| `diagnostics.check_reboot` | Inspect reboot requirements |
+| `diagnostics.check_packages` | Inspect installed packages |
+| `diagnostics.check_repositories` | Inspect package repositories |
+| `diagnostics.check_dpkg` | Inspect package management consistency |
 | `diagnostics.check_network` | Inspect network configuration |
-| `diagnostics.check_security` | Evaluate security policies |
+| `diagnostics.check_security` | Inspect security mechanisms |
 
-## 7.11 Resource Units
+Disabling diagnostics may reduce verification coverage.
+
+## 8.11 Resource Units
+
+Memory and storage requirements use binary units.
 
 | Unit | Bytes |
 |---|---:|
 | KiB | 1,024 |
 | MiB | 1,048,576 |
 | GiB | 1,073,741,824 |
-| GB | 1,000,000,000 |
 
-All configuration memory thresholds use binary GiB.
+Examples:
 
-An NVIDIA GPU reporting 8188 MiB provides approximately
-7.996 GiB of reported GPU memory.
+| Reported value | Approximate GiB |
+|---|---:|
+| 6,144 MiB | 6.000 |
+| 8,188 MiB | 7.996 |
+| 8,192 MiB | 8.000 |
+| 16,384 MiB | 16.000 |
+| 24,576 MiB | 24.000 |
 
-A strict requirement of 8 GiB represents 8192 MiB.
+A GPU marketed as an 8 GB device may report slightly less than 8 GiB of usable memory.
 
-Configure thresholds according to the actual workload.
+A strict requirement of 8 GiB can therefore fail on a device reporting 8,188 MiB.
+
+Set requirements according to the actual memory needs of the workload.
 
 ---
 
-# 8. Security Policies
+# 9. Security Policies
 
-Version 0.2.0 introduces independent security policies.
+Hermes Preflight supports configurable security assessment policies.
 
 ```yaml
 security:
@@ -915,64 +1380,75 @@ security:
   secure_boot: "info"
 ```
 
-Each security feature accepts the following policy values.
+## 9.1 Available Policies
 
 | Policy | Behavior |
 |---|---|
-| `off` | Disable the individual check |
-| `info` | Report the condition as information |
+| `off` | Disable the corresponding policy assessment |
+| `info` | Report informational findings |
 | `warning` | Report a warning |
-| `error` | Report a blocking error for confirmed failure |
-| `incompatible` | Report a confirmed requirement violation |
+| `error` | Treat the finding as an error |
+| `incompatible` | Treat the finding as an infrastructure incompatibility |
 
-When a required security condition cannot be determined,
-the result may become `INCOMPLETE`.
+## 9.2 AppArmor
 
-## 8.1 AppArmor
+AppArmor provides application confinement through Linux kernel security policies.
 
-AppArmor restricts application and container access to
-selected system resources.
+Docker can use AppArmor profiles to restrict container access to host resources.
 
-Manual checks:
+Diagnostic commands:
 
 ```bash
 cat /sys/module/apparmor/parameters/enabled
 ```
 
 ```bash
+cat /proc/cmdline
+```
+
+```bash
+docker info --format '{{json .SecurityOptions}}'
+```
+
+If available:
+
+```bash
 sudo aa-status
 ```
 
-Under WSL, kernel support must be verified separately.
+Installing AppArmor user-space utilities alone does not guarantee kernel support.
 
-## 8.2 Seccomp
+## 9.3 Seccomp
 
-Seccomp provides Linux system-call filtering capabilities.
+Seccomp restricts the system calls available to processes.
 
-Manual checks:
+Inspect available seccomp actions:
 
 ```bash
 cat /proc/sys/kernel/seccomp/actions_avail
 ```
 
+Inspect Docker security options:
+
 ```bash
-grep Seccomp /proc/self/status
+docker info --format '{{json .SecurityOptions}}'
 ```
 
-An available Seccomp interface does not guarantee that a specific
-container uses the intended filtering profile.
+Kernel seccomp availability does not independently establish that a specific container uses the intended seccomp policy.
 
-## 8.3 Secure Boot
+## 9.4 Secure Boot
 
-Manual verification on native Ubuntu:
+Secure Boot may affect the ability to load unsigned kernel modules.
+
+On supported native Ubuntu installations, inspect the status manually with:
 
 ```bash
 mokutil --sb-state
 ```
 
-Windows Secure Boot state is not currently evaluated through WSL.
+Windows host Secure Boot status is not automatically established by the WSL diagnostics in version 0.2.0.
 
-## 8.4 Example Development Policy
+## 9.5 Development Policy
 
 ```yaml
 security:
@@ -981,58 +1457,137 @@ security:
   secure_boot: "info"
 ```
 
-## 8.5 Example Strict Policy
+## 9.6 Strict Policy Example
 
 ```yaml
 security:
-  apparmor: "error"
-  seccomp: "error"
-  secure_boot: "error"
+  apparmor: "incompatible"
+  seccomp: "incompatible"
+  secure_boot: "warning"
 ```
 
-Select policies according to actual deployment requirements.
-
-Do not suppress warnings solely to obtain a successful status.
+Security policies should reflect the requirements of the intended deployment environment.
 
 ---
 
-# 9. Logging and Output
+# 10. Logging and Output
 
-## 9.1 Logging Levels
+## 10.1 Logging Levels
+
+Hermes Preflight provides three logging levels.
 
 | Category | Level 1 | Level 2 | Level 3 |
 |---|:---:|:---:|:---:|
-| Information | No | No | Yes |
+| System information | No | No | Yes |
+| Informational events | No | No | Yes |
 | Successful checks | No | No | Yes |
 | Warnings | No | Yes | Yes |
 | Errors | Yes | Yes | Yes |
 | Incompatibilities | Yes | Yes | Yes |
 | Skipped checks | No | Yes | Yes |
-| Requirement table | No | No | Yes |
-| Event statistics | No | No | Yes |
+| Requirement comparison table | No | No | Yes |
+| Detailed subsystem summary | No | No | Yes |
+| Diagnostic statistics | No | No | Yes |
+| Verification coverage | No | No | Yes |
 | Final result | Yes | Yes | Yes |
+| Deployment assessment | Yes | Yes | Yes |
 
-Logging levels affect presentation.
-
-They do not change the configured requirements.
-
-## 9.2 Terminal Colors
-
-| Value | Behavior |
-|---|---|
-| `auto` | Enable colors on a supported terminal |
-| `always` | Request colored output |
-| `never` | Disable colors |
-
-The `NO_COLOR` environment variable disables terminal colors.
+### Level 1
 
 ```bash
-NO_COLOR=1 ./preflight
+./preflight --log-level 1
 ```
 
-JSON output does not include terminal color sequences.
+Recommended for critical issue reporting.
 
-## 9.3 Structured Requirement Comparison
+### Level 2
+
+```bash
+./preflight --log-level 2
+```
+
+Recommended for regular infrastructure maintenance.
+
+### Level 3
+
+```bash
+./preflight --log-level 3
+```
+
+Recommended for initial assessments, troubleshooting, and infrastructure documentation.
+
+## 10.2 Logging Priority
+
+The command-line logging level overrides the selected configuration.
+
+```bash
+./preflight \
+    --config configs/default.yaml \
+    --log-level 2
+```
+
+The selected configuration remains unchanged.
+
+Logging levels affect presentation and preserve the configured deployment requirements.
+
+## 10.3 Output Differences Between Configurations
+
+Ubuntu and WSL 2 use the same console reporting rules.
+
+Different configurations can produce significantly different report layouts when their logging levels differ.
+
+In the current repository:
+
+- `configs/default.yaml` specifies logging level 3.
+- `src/hermes_preflight/system-check.yaml` specifies logging level 2.
+- The portable build embeds `configs/default.yaml`.
+- An existing `dist/system-check.yaml` is preserved during subsequent builds.
+
+Use an explicit logging level when comparing machines or configurations.
+
+```bash
+./preflight \
+    --config configs/default.yaml \
+    --log-level 3
+```
+
+```bash
+./preflight \
+    --config configs/my-machine.yaml \
+    --log-level 3
+```
+
+## 10.4 Brief Mode
+
+```bash
+./preflight --log-level 2 --brief
+```
+
+Brief mode hides expanded diagnostic explanations.
+
+It does not change the logging level or remove the level 3 report tables.
+
+## 10.5 Terminal Colors
+
+Automatic detection:
+
+```bash
+./preflight --color auto
+```
+
+Always enable colors:
+
+```bash
+./preflight --color always
+```
+
+Disable colors:
+
+```bash
+./preflight --color never
+```
+
+## 10.6 Example Requirement Comparison
 
 Illustrative output:
 
@@ -1040,195 +1595,435 @@ Illustrative output:
 INFRASTRUCTURE REQUIREMENTS
 
 Component              Detected          Required         Status
+Operating system       26.04             22.04            PASS
+Linux kernel           6.18              5.15             PASS
 Logical CPUs           20                8                PASS
+AVX2                   True              True             PASS
 Total RAM              15.62 GiB         10 GiB           PASS
 Available RAM          14.37 GiB         6 GiB            PASS
 Docker Engine          29.9.2            27.0             PASS
 Docker API             1.56              1.44             PASS
+Docker CPUs            20                8                PASS
+Docker RAM             15.62 GiB         10 GiB           PASS
 Docker Compose         5.6.1             2.24             PASS
+GPU count              1                 1                PASS
+Maximum GPU VRAM       7.996 GiB         6 GiB            PASS
 NVIDIA Toolkit         1.20.3            1.17             PASS
 ```
 
-The comparison table is a presentation of collected measurements.
+The comparison table presents collected measurements and configured requirements.
 
-Diagnostic events and the overall result remain authoritative when
-a rounded display value is close to a configured threshold.
+Diagnostic events and the overall assessment should be reviewed alongside the table.
+
+## 10.7 Diagnostic Statistics
+
+Example:
+
+```text
+DIAGNOSTIC EVENT STATISTICS
+
+INFO                           1
+OK                             12
+WARN                           1
+ERROR                          0
+INCOMPATIBLE                   0
+SKIPPED                        0
+```
+
+Statistics count diagnostic events.
+
+Several requirement comparisons may pass without generating separate `OK` events.
+
+Consequently, the number of successful requirement rows may differ from the number of successful diagnostic events.
 
 ---
 
-# 10. Diagnostic Statuses
+# 11. Diagnostic Statuses
 
-## 10.1 Event Types
+## 11.1 Event Types
 
 | Event | Meaning |
 |---|---|
-| `INFO` | Informational observation |
-| `OK` | Successful verification |
-| `WARN` | Issue requiring review |
-| `ERROR` | Diagnostic or component failure |
-| `INCOMPATIBLE` | Requirement mismatch |
-| `SKIPPED` | Required verification unavailable |
+| `INFO` | Informational diagnostic event |
+| `OK` | Successful diagnostic check |
+| `WARN` | Potential issue requiring review |
+| `ERROR` | Diagnostic or infrastructure error |
+| `INCOMPATIBLE` | Configured requirement violation |
+| `SKIPPED` | Required verification could not be completed |
 
-## 10.2 Subsystem Statuses
+## 11.2 Subsystem Statuses
 
-| Status | Meaning |
+The application evaluates the following subsystems:
+
+| Subsystem | Responsibility |
 |---|---|
-| `PASSED` | No blocking findings recorded |
-| `WARNING` | Review required |
-| `FAILED` | A diagnostic error occurred |
-| `INCOMPATIBLE` | An evaluated requirement was violated |
-| `INCOMPLETE` | A required check was unavailable |
-| `NOT_REQUIRED` | Subsystem disabled by configuration |
+| `SYSTEM` | Operating system, kernel and package consistency |
+| `CPU` | CPU resources and instruction sets |
+| `MEMORY` | System memory and swap |
+| `STORAGE` | Filesystem capacity |
+| `DOCKER` | Docker infrastructure |
+| `GPU` | GPU, driver and container integration |
+| `NETWORK` | Network configuration |
+| `SECURITY` | Security mechanisms |
 
-## 10.3 Overall Status Priority
+Possible subsystem statuses:
 
-The application evaluates results in the following priority order:
+- `PASSED`
+- `WARNING`
+- `FAILED`
+- `INCOMPATIBLE`
+- `INCOMPLETE`
 
-1. `INCOMPATIBLE`
-2. `FAILED`
-3. `INCOMPLETE`
-4. `READY_WITH_WARNINGS`
-5. `READY`
+Example:
 
-Multiple findings may exist simultaneously.
+```text
+SUBSYSTEM STATUS
 
-The detailed report preserves individual diagnostic events.
+SYSTEM                         PASSED
+CPU                            PASSED
+MEMORY                         PASSED
+STORAGE                        PASSED
+DOCKER                         PASSED
+GPU                            PASSED
+NETWORK                        PASSED
+SECURITY                       WARNING
+```
 
-## 10.4 Deployment Assessment
+## 11.3 Overall Status Priority
 
-| Assessment | Meaning |
+When multiple findings occur, the overall result follows this priority.
+
+| Priority | Status |
+|---:|---|
+| 1 | `INCOMPATIBLE` |
+| 2 | `FAILED` |
+| 3 | `INCOMPLETE` |
+| 4 | `READY_WITH_WARNINGS` |
+| 5 | `READY` |
+
+A higher-priority status determines the overall result.
+
+Individual findings remain available in the diagnostic report.
+
+## 11.4 Deployment Assessment
+
+| Infrastructure result | Deployment assessment |
 |---|---|
-| `READY_FOR_PREPARATION` | Infrastructure checks passed |
-| `REVIEW_REQUIRED` | Warnings require evaluation |
-| `BLOCKED` | Errors or incompatible requirements exist |
-| `VERIFICATION_REQUIRED` | Required information is unavailable |
+| `READY` | `READY_FOR_PREPARATION` |
+| `READY_WITH_WARNINGS` | `REVIEW_REQUIRED` |
+| `INCOMPATIBLE` | `BLOCKED` |
+| `FAILED` | `BLOCKED` |
+| `INCOMPLETE` | `VERIFICATION_REQUIRED` |
 
-A deployment assessment is an infrastructure recommendation.
+## 11.5 Verification Coverage
 
-It does not start or authorize a deployment.
+Version 0.2.0 reports the following verification boundaries:
+
+```text
+VERIFICATION COVERAGE
+
+container_execution            NOT_TESTED
+gpu_container_access           NOT_TESTED
+cuda_computation               NOT_TESTED
+application_deployment         NOT_TESTED
+```
+
+A successful infrastructure assessment establishes that the evaluated requirements passed.
+
+Additional integration tests are required to confirm actual workload execution.
 
 ---
 
-# 11. Exit Codes
+# 12. Exit Codes
 
-| Code | Status |
-|---:|---|
-| 0 | READY |
-| 1 | FAILED |
-| 2 | INCOMPATIBLE |
-| 3 | READY_WITH_WARNINGS |
-| 4 | INCOMPLETE |
-| 64 | Configuration or diagnostic lookup error |
+Hermes Preflight returns process exit codes suitable for shell scripts and automation.
 
-Check the process result:
+| Exit code | Status | Meaning |
+|---:|---|---|
+| `0` | `READY` | Infrastructure requirements passed |
+| `1` | `FAILED` | Diagnostic errors detected |
+| `2` | `INCOMPATIBLE` | Infrastructure requirements violated |
+| `3` | `READY_WITH_WARNINGS` | Manual review required |
+| `4` | `INCOMPLETE` | Additional verification required |
+| `64` | Configuration or lookup error | Invalid configuration or unknown diagnostic code |
+
+Check the exit code immediately after execution:
 
 ```bash
-./preflight --brief
+./preflight --log-level 2 --brief
+
 echo $?
 ```
 
-Informational commands also return zero when successful.
+Informational commands return zero upon success.
 
-Invalid command-line arguments may produce an argparse exit code
-of 2.
+Invalid command-line arguments may also produce an `argparse` exit code of `2`.
 
-Use structured JSON when automated workflows require additional
-error classification.
+Automation requiring precise error classification should inspect structured JSON output and process error messages.
 
 ---
 
-# 12. Diagnostic Guidance
+# 13. Diagnostic Guidance
 
-Hermes Preflight includes a catalog of infrastructure problems.
+Hermes Preflight includes a diagnostic guidance catalog.
 
-Guidance may contain:
+The purpose of this catalog is to help operators understand and investigate infrastructure problems without reading the application source code.
 
-- Problem explanation.
-- Detected values.
-- Expected values.
-- Related configuration parameters.
-- Potential impact.
+A detailed diagnostic explanation may include:
+
+- Meaning.
+- Detected value.
+- Expected value.
+- Configuration key.
+- Operational impact.
 - Possible causes.
-- Relevant software packages.
+- Relevant packages.
 - Diagnostic commands.
 - Recommended actions.
-- Official documentation links.
+- Official documentation.
 
-## Example Workflow
-
-Run compact diagnostics:
-
-```bash
-./preflight --brief
-```
-
-Identify the diagnostic code:
+## 13.1 Example Warning
 
 ```text
 [WARN] [SECURITY] [APPARMOR] AppArmor disabled
+
+  Meaning:
+    AppArmor is a Linux security mechanism that restricts
+    application and container access to system resources.
+
+  Detected:
+    Disabled (kernel reports N)
+
+  Expected:
+    AppArmor enabled when supported
+
+  Configuration:
+    security.apparmor
+
+  Impact:
+    Docker containers cannot use AppArmor protection
+    provided by this kernel.
+
+  Diagnostic commands:
+    - cat /sys/module/apparmor/parameters/enabled
+    - cat /proc/cmdline
+    - sudo aa-status
+
+  Recommendation:
+    Verify kernel support and Docker security options.
+    Review whether the deployment requires AppArmor.
 ```
 
-Request detailed guidance:
+## 13.2 Example Incompatibility
+
+```text
+[INCOMPATIBLE] [MEMORY] [MemTotal]
+MemTotal: 15.62 GiB below requirement
+
+  Detected:
+    15.62 GiB
+
+  Expected:
+    At least 16 GiB
+
+  Configuration:
+    memory.min_total_gib
+
+  Impact:
+    Model loading or concurrent agent execution may
+    exceed memory capacity.
+```
+
+## 13.3 Look Up an Individual Diagnostic
 
 ```bash
 ./preflight --explain APPARMOR
 ```
 
-Review the suggested commands and recommendations.
+JSON representation:
 
-Repeat diagnostics after appropriate remediation.
+```bash
+./preflight --explain APPARMOR --format json
+```
 
-## Common Diagnostic Codes
-
-| Code | Description |
-|---|---|
-| `KERNEL_RELEASE` | Kernel below expected baseline |
-| `NEW_KERNEL` | Newer installed kernel available |
-| `REBOOT_REQUIRED` | Pending system reboot |
-| `PACKAGE_RELEASE` | Package release mismatch |
-| `APT_RELEASE` | Repository release mismatch |
-| `CPU_COUNT` | Insufficient logical processors |
-| `MemTotal` | Insufficient total RAM |
-| `MemAvailable` | Low available RAM |
-| `DISK_SPACE` | Insufficient free storage |
-| `DOCKER_MISSING` | Docker CLI unavailable |
-| `DOCKER_CONNECTION` | Docker daemon unreachable |
-| `ENGINE_CPU` | Insufficient Docker processors |
-| `ENGINE_RAM` | Insufficient Docker memory |
-| `COMPOSE_MISSING` | Docker Compose unavailable |
-| `NVIDIA_MODULE` | NVIDIA kernel module unconfirmed |
-| `NVIDIA_DRIVER_UNAVAILABLE` | NVIDIA driver communication failed |
-| `GPU_RUNTIME` | NVIDIA runtime unconfirmed |
-| `VRAM` | Insufficient GPU memory |
-| `VRAM_FREE` | Insufficient free GPU memory |
-| `APPARMOR` | AppArmor disabled |
-| `SECCOMP_UNKNOWN` | Seccomp status unavailable |
-| `SECURE_BOOT` | Secure Boot disabled |
-
-Display the complete catalog:
+## 13.4 Discover Available Diagnostic Codes
 
 ```bash
 ./preflight --list-issues
 ```
 
-Suggested diagnostic commands are displayed as text.
+## 13.5 Common Diagnostic Areas
 
-The guidance module does not execute recommendations.
+| Diagnostic code | Investigation area |
+|---|---|
+| `APPARMOR` | Linux application confinement |
+| `MemTotal` | Total visible system memory |
+| `ENGINE_RAM` | Docker-visible memory |
+| `VRAM` | GPU memory requirements |
+| `GPU_RUNTIME` | NVIDIA container runtime integration |
+
+Use `--list-issues` to inspect the guidance catalog available in the current application version.
+
+Diagnostic guidance provides investigation steps and recommendations.
+
+The diagnostic application does not automatically execute remediation commands.
 
 ---
 
-# 13. Docker Diagnostics
+# 14. Ubuntu Diagnostics
 
-Docker diagnostics use informational Docker CLI commands.
+## 14.1 Operating System
 
-No Docker images or containers are required.
+Inspect distribution information manually:
 
-The application evaluates the selected Docker endpoint and rejects
-unsupported remote SSH and TCP endpoints.
+```bash
+cat /etc/os-release
+```
 
-Only Unix socket endpoints are accepted.
+Inspect the running kernel:
 
-## Manual Verification
+```bash
+uname -r
+```
+
+Inspect architecture:
+
+```bash
+uname -m
+```
+
+## 14.2 Installed Kernels
+
+After distribution upgrades, the running kernel may differ from newly installed kernels.
+
+Inspect available kernel module directories:
+
+```bash
+ls -1 /lib/modules/
+```
+
+Inspect installed kernel packages:
+
+```bash
+dpkg-query -W 'linux-image-*'
+```
+
+Inspect the active kernel:
+
+```bash
+uname -r
+```
+
+Kernel selection and compatibility should be reviewed when:
+
+- The distribution has recently been upgraded.
+- A new kernel has been installed.
+- NVIDIA modules fail to load.
+- The running kernel differs from the expected deployment kernel.
+- A reboot is pending.
+
+WSL uses a kernel managed separately from the Ubuntu distribution's normal kernel packages.
+
+## 14.3 Package Consistency
+
+Inspect installed Docker-related packages:
+
+```bash
+dpkg-query -W \
+    docker-ce \
+    docker-ce-cli \
+    docker-compose-plugin \
+    docker-buildx-plugin \
+    containerd.io
+```
+
+Package versions may contain distribution-specific identifiers.
+
+Example:
+
+```text
+5:28.1.1-1~ubuntu.20.04~focal
+```
+
+A package carrying an Ubuntu 20.04 identifier on a newer distribution warrants investigation.
+
+The package may continue to function, but its origin and compatibility should be reviewed.
+
+## 14.4 Package Management State
+
+Inspect incomplete package operations:
+
+```bash
+dpkg --audit
+```
+
+Review installed package states:
+
+```bash
+dpkg -l
+```
+
+## 14.5 Reboot Requirements
+
+Inspect the standard Ubuntu reboot indicator:
+
+```bash
+if [ -f /var/run/reboot-required ]; then
+    cat /var/run/reboot-required
+fi
+```
+
+Inspect related package information:
+
+```bash
+if [ -f /var/run/reboot-required.pkgs ]; then
+    cat /var/run/reboot-required.pkgs
+fi
+```
+
+The absence of these indicators does not guarantee that every installed component is currently active.
+
+## 14.6 Repository Inspection
+
+Ubuntu repositories can use traditional `.list` files or deb822 `.sources` files.
+
+Inspect configured repositories:
+
+```bash
+ls -la /etc/apt/sources.list.d/
+```
+
+Inspect known package origins:
+
+```bash
+apt-cache policy
+```
+
+Third-party repositories may use different suite naming conventions.
+
+A repository using `/` as its suite may represent a flat repository and should be evaluated according to its actual configuration.
+
+---
+
+# 15. Docker Diagnostics
+
+Hermes Preflight evaluates Docker infrastructure through local command-line and Docker Engine API information.
+
+The application does not require a local Docker image.
+
+An empty Docker image inventory does not prevent normal infrastructure diagnostics.
+
+## 15.1 Docker CLI
+
+```bash
+command -v docker
+```
+
+```bash
+docker --version
+```
+
+## 15.2 Docker Engine
 
 ```bash
 docker version
@@ -1238,69 +2033,187 @@ docker version
 docker info
 ```
 
+A functioning Docker CLI does not guarantee access to Docker Engine.
+
+The current user must have appropriate access to the selected local Docker endpoint.
+
+## 15.3 Docker API
+
+Inspect Docker version information:
+
+```bash
+docker version --format '{{json .}}'
+```
+
+Relevant values include:
+
+- Docker CLI version.
+- Docker Engine version.
+- Client API version.
+- Server API version.
+- Minimum supported server API version.
+
+The effective API version must satisfy the configured requirement.
+
+## 15.4 Docker Compose
+
 ```bash
 docker compose version
 ```
 
 ```bash
+docker compose version --short
+```
+
+## 15.5 Docker Buildx
+
+```bash
 docker buildx version
 ```
 
-## Docker API
+## 15.6 Docker Resources
+
+Inspect CPU availability:
 
 ```bash
-docker version --format '{{.Client.APIVersion}}'
+docker info --format '{{.NCPU}}'
 ```
+
+Inspect memory:
 
 ```bash
-docker version --format '{{.Server.APIVersion}}'
+docker info --format '{{.MemTotal}}'
 ```
 
-## Docker Resources
+Inspect Docker storage:
 
 ```bash
-docker info --format \
-    'CPUs={{.NCPU}} MemoryBytes={{.MemTotal}}'
+docker info --format '{{.DockerRootDir}}'
 ```
 
-## Docker Runtimes
+Inspect storage driver:
+
+```bash
+docker info --format '{{.Driver}}'
+```
+
+Inspect cgroup version:
+
+```bash
+docker info --format '{{.CgroupVersion}}'
+```
+
+## 15.7 Docker Runtimes
+
+Inspect available runtimes:
 
 ```bash
 docker info --format \
     '{{range $name, $value := .Runtimes}}{{$name}} {{end}}'
 ```
 
-A successful Docker API response confirms communication with
-the selected daemon.
+Example:
 
-It does not verify the execution of a new container.
+```text
+io.containerd.runc.v2 nvidia runc
+```
 
-Docker resource information describes the Engine environment.
-Individual container limits may differ.
+Inspect the default runtime:
+
+```bash
+docker info --format '{{.DefaultRuntime}}'
+```
+
+A default runtime of `runc` can coexist with a registered NVIDIA runtime.
+
+## 15.8 Docker Permissions
+
+Inspect user identity:
+
+```bash
+id
+```
+
+Inspect socket permissions:
+
+```bash
+ls -l /var/run/docker.sock
+```
+
+Inspect the selected Docker context:
+
+```bash
+docker context show
+```
+
+Inspect the context configuration:
+
+```bash
+docker context inspect
+```
+
+Docker socket access has significant security implications.
+
+Review access requirements before changing group membership or socket permissions.
+
+## 15.9 Docker Storage
+
+Docker may store its data on a separate filesystem.
+
+Inspect the configured data root:
+
+```bash
+docker info --format '{{.DockerRootDir}}'
+```
+
+Inspect the corresponding filesystem:
+
+```bash
+df -h /var/lib/docker
+```
+
+A custom Docker data root may require a different path.
+
+The Docker filesystem should have sufficient capacity for:
+
+- Container images.
+- Image layers.
+- Writable container layers.
+- Volumes.
+- Build caches.
+- Model downloads.
+- Application data.
+- Logs.
 
 ---
 
-# 14. NVIDIA and CUDA
+# 16. NVIDIA and CUDA
 
-## 14.1 GPU Discovery
+GPU-enabled container workloads depend on several independent infrastructure components.
 
-Hermes Preflight evaluates:
+```mermaid
+flowchart TD
+    A["NVIDIA GPU"] --> B["NVIDIA driver"]
+    B --> C["GPU visibility"]
+    C --> D["NVIDIA Container Toolkit"]
+    D --> E["Runtime or CDI integration"]
+    E --> F["Container GPU access"]
+    F --> G["CUDA workload"]
+```
 
-- NVIDIA PCI devices on native Linux.
-- Driver binding.
-- NVIDIA kernel modules.
-- WSL GPU virtualization.
-- NVIDIA-SMI communication.
-- GPU memory.
-- NVIDIA Container Toolkit.
-- Named Docker runtime registration.
-- Preliminary CDI device discovery.
+Hermes Preflight evaluates the available infrastructure information.
 
-## 14.2 Manual GPU Verification
+Actual GPU access from a running container and CUDA workload execution remain separate verification steps.
+
+## 16.1 GPU Discovery
+
+Run:
 
 ```bash
 nvidia-smi
 ```
+
+Inspect structured GPU information:
 
 ```bash
 nvidia-smi \
@@ -1308,105 +2221,211 @@ nvidia-smi \
     --format=csv
 ```
 
-## 14.3 CUDA Driver Compatibility
+Example:
 
-Embedded baseline compatibility:
+```text
+index, name, driver_version, memory.total, memory.free
+0, NVIDIA GeForce RTX 4060 Laptop GPU, 621.01, 8188 MiB, 7956 MiB
+```
 
-| CUDA Family | Linux Driver | Windows Driver |
-|---|---:|---:|
-| 11.x | 450.80.02 | 452.39 |
-| 12.x | 525.60.13 | 528.33 |
-| 13.x | 580 branch | 580 branch |
+## 16.2 GPU Memory
 
-These are baseline minor-version compatibility checks.
+Hermes Preflight reports GPU memory in MiB and GiB.
 
-Specific CUDA applications may require newer drivers, supported
-GPU architectures, or additional features.
+Illustrative output:
 
-## 14.4 NVIDIA Container Toolkit
+```text
+GPU 0
+  Model: NVIDIA GeForce RTX 4060 Laptop GPU
+  Driver: 621.01
+  Total VRAM: 8188 MiB (7.996 GiB)
+  Free VRAM: 7956 MiB (7.770 GiB)
+  Used VRAM: 232 MiB
+  Free ratio: 97.17%
+```
+
+GPU memory requirements depend on:
+
+- Model size.
+- Model quantization.
+- Context length.
+- KV cache requirements.
+- Batch size.
+- Concurrent requests.
+- GPU offloading.
+- Other applications using the GPU.
+
+The diagnostic application does not calculate the exact memory requirements of a particular AI model.
+
+## 16.3 Multiple GPUs
+
+The configured single-GPU memory requirement is important for workloads that must fit on one device.
+
+Two GPUs with 8 GiB each do not automatically satisfy a single-GPU requirement of 16 GiB.
+
+Distributed inference and multi-GPU model splitting require workload-specific validation.
+
+## 16.4 NVIDIA Driver
+
+Inspect the active driver:
+
+```bash
+nvidia-smi \
+    --query-gpu=driver_version \
+    --format=csv,noheader
+```
+
+On native Ubuntu, inspect loaded kernel modules:
+
+```bash
+lsmod | grep nvidia
+```
+
+Inspect driver module information:
+
+```bash
+modinfo nvidia
+```
+
+An installed NVIDIA utility package does not guarantee an operational NVIDIA kernel driver.
+
+## 16.5 CUDA Compatibility
+
+The target CUDA version is configured through:
+
+```yaml
+gpu:
+  target_cuda: "12.8"
+```
+
+The application compares the detected driver against compatibility data associated with the target CUDA major version.
+
+The report may contain:
+
+```text
+target_cuda              12.8
+cuda_driver_minimum      528.33
+cuda_driver_detected     621.01
+cuda_compatibility_mode  MINOR_VERSION_BASELINE
+```
+
+The example represents a Windows driver baseline used for a WSL environment.
+
+CUDA minor-version compatibility has limitations.
+
+A passing baseline comparison does not guarantee support for every CUDA feature, PTX compilation workflow, framework release, or container image.
+
+Consult the official NVIDIA compatibility documentation for workload-specific requirements.
+
+## 16.6 NVIDIA Container Toolkit
+
+Inspect installed packages:
+
+```bash
+dpkg -l | grep -Ei 'nvidia-container|libnvidia-container'
+```
+
+Inspect toolkit availability:
+
+```bash
+command -v nvidia-ctk
+```
+
+Inspect the version:
 
 ```bash
 nvidia-ctk --version
 ```
 
-```bash
-apt-cache policy nvidia-container-toolkit
-```
+An operational NVIDIA driver and NVIDIA Container Toolkit serve different purposes.
 
-## 14.5 Container Device Interface
+The driver provides GPU access to the operating system.
 
-Manual inspection:
+The container toolkit provides integration required by supported container runtimes.
+
+## 16.7 Container Device Interface
+
+CDI provides a mechanism for describing devices available to container runtimes.
+
+Inspect available NVIDIA CDI devices:
 
 ```bash
 nvidia-ctk cdi list
 ```
 
+Inspect specification directories:
+
+```bash
+ls -la /etc/cdi/ /var/run/cdi/ 2>/dev/null
+```
+
+Inspect Docker CDI information:
+
 ```bash
 docker info | grep -i -A 8 CDI
 ```
 
-Hermes Preflight records detected CDI specification files and
-NVIDIA CDI device identifiers when available.
+Possible example:
 
-CDI discovery alone does not prove working Docker GPU passthrough.
-
-An unconfirmed named NVIDIA runtime may still produce an incomplete
-assessment when runtime verification is required.
-
-## 14.6 Host CUDA Toolkit
-
-For container-based deployments:
-
-```yaml
-require_host_cuda: false
+```text
+nvidia.com/gpu=all
 ```
 
-For native CUDA compilation:
+The existence of a CDI directory alone does not establish successful GPU integration.
+
+A valid device specification and compatible runtime configuration are required.
+
+## 16.8 Host CUDA Toolkit
+
+GPU-accelerated Docker applications commonly provide CUDA user-space libraries inside their container images.
+
+In such deployments, a complete host CUDA development toolkit may be unnecessary.
+
+The standard configuration uses:
 
 ```yaml
-require_host_cuda: true
+gpu:
+  require_host_cuda: false
 ```
 
-The host CUDA check verifies compiler availability.
-
-It does not compile or execute CUDA applications.
+Enable this requirement when the deployment depends on host-side CUDA development tools.
 
 ---
 
-# 15. WSL 2 Support
+# 17. WSL 2 Support
 
-Hermes Preflight supports Ubuntu running under Windows Subsystem
-for Linux.
+Hermes Preflight includes environment-specific diagnostics for Ubuntu running inside Windows Subsystem for Linux.
 
-## 15.1 Automatic WSL Detection
+## 17.1 Automatic WSL Detection
 
-The application identifies WSL using Linux kernel information
-and environment indicators.
+The application detects WSL through Linux environment and kernel information.
 
-When enabled, it attempts to retrieve the WSL package version through:
+Typical kernel identification:
+
+```text
+6.18.58.1-microsoft-standard-WSL2
+```
+
+The WSL package version, Linux kernel version and Ubuntu distribution version are independent values.
+
+Example:
+
+| Component | Example version |
+|---|---|
+| Windows | Windows 11 |
+| WSL package | 3.0.5.0 |
+| WSL Linux kernel | 6.18.58.1 |
+| Ubuntu | 26.04 |
+
+## 17.2 Automatic WSL Version Discovery
+
+When enabled, the application attempts to execute:
 
 ```bash
 wsl.exe --version
 ```
 
-If automatic discovery is unavailable, provide the value manually:
-
-```bash
-./preflight --wsl-version 3.0.5.0
-```
-
-The command-line value takes precedence.
-
-## 15.2 Windows Physical Resources
-
-When enabled, Windows PowerShell interoperability is used to request:
-
-- Physical Windows RAM.
-- Fixed disk identifiers.
-- Fixed disk capacities.
-- Available disk space.
-
-Example configuration:
+Configuration:
 
 ```yaml
 wsl:
@@ -1414,135 +2433,291 @@ wsl:
   inspect_windows_resources: true
 ```
 
-Windows resource discovery is informational.
+When automatic discovery is unavailable, provide the version manually:
 
-The application does not automatically determine which physical
-Windows volume contains the active WSL virtual disk.
+```bash
+./preflight --wsl-version 3.0.5.0
+```
 
-## 15.3 WSL Memory
+## 17.3 Windows Resource Inspection
 
-Windows physical memory and WSL-visible memory may differ.
+When supported and enabled, Windows PowerShell interoperability provides information about:
+
+- Physical Windows memory.
+- Fixed Windows disk identifiers.
+- Disk capacity.
+- Available disk space.
+
+These values provide additional context for interpreting Linux resource availability.
+
+## 17.4 WSL Memory Allocation
+
+Physical Windows memory and WSL-visible memory can differ significantly.
 
 Example:
 
 | Resource | Capacity |
 |---|---:|
-| Physical Windows RAM | 24 GB |
+| Installed physical RAM | 24 GB |
+| Windows-visible physical RAM | 23.71 GiB |
 | WSL-visible RAM | 15.62 GiB |
-| Docker Engine RAM | 15.62 GiB |
+| Docker-visible RAM | 15.62 GiB |
 
-WSL resource allocation can be reviewed through the Windows
-configuration file:
+A configuration requiring 16 GiB of RAM may fail in this environment.
+
+Both memory and Docker memory requirements can fail because of the same WSL allocation limit.
+
+The two requirements do not represent a combined allocation of 32 GiB.
+
+WSL resource allocation can be reviewed through:
 
 ```text
 %UserProfile%\.wslconfig
 ```
 
-Hermes Preflight does not modify this file.
+Changes to WSL allocation settings may require restarting WSL.
 
-## 15.4 WSL GPU
+A WSL shutdown can interrupt running distributions and container workloads.
 
-WSL uses GPU drivers provided by Windows.
+Hermes Preflight does not change WSL settings or restart WSL.
 
-Manual checks:
+## 17.5 WSL Storage
 
-```bash
-ls -l /dev/dxg
-```
+WSL virtual disk capacity can differ from the physical free storage available on Windows.
+
+Example:
+
+| Filesystem | Free capacity |
+|---|---:|
+| WSL root filesystem | 922.4 GiB |
+| Windows C drive | 300.82 GiB |
+
+The virtual filesystem may report a larger available capacity than the physical backing storage can currently provide.
+
+Version 0.2.0 does not automatically identify which Windows volume contains the active WSL virtual disk.
+
+Review physical storage capacity before downloading large models or container images.
+
+## 17.6 WSL GPU Architecture
+
+GPU acceleration inside WSL depends on the Windows NVIDIA driver and WSL GPU integration.
+
+The absence of native Ubuntu NVIDIA kernel modules inside WSL does not independently indicate a GPU failure.
+
+Relevant commands:
 
 ```bash
 nvidia-smi
 ```
 
 ```bash
-/usr/lib/wsl/lib/nvidia-smi
+ls -la /dev/dxg
 ```
 
-> [!WARNING]
-> Do not install a native Linux NVIDIA GPU driver inside WSL
-> to repair Windows GPU passthrough.
+```bash
+docker info
+```
 
-Verify the Windows driver and WSL integration first.
+Driver installation and troubleshooting procedures differ between native Ubuntu and Ubuntu running inside WSL.
 
-## 15.5 Laptop Configuration Example
+## 17.7 WSL Security
 
-For a laptop exposing approximately 16 GiB RAM to WSL and
-approximately 8 GiB NVIDIA VRAM, consider the following
-starting requirements:
+Some Linux security features may be unavailable or configured differently in WSL.
 
-| Configuration Key | Example Value |
-|---|---:|
-| `cpu.min_threads` | 8 |
-| `memory.min_total_gib` | 10 |
-| `memory.min_available_gib` | 6 |
-| `docker.min_ram_gib` | 10 |
-| `gpu.min_vram_gib` | 6 |
-| `gpu.min_free_vram_gib` | 5 |
-
-Adjust these values to the actual application workload.
-
----
-
-# 16. Compatibility Matrices
-
-Compatibility information is stored separately from diagnostic logic.
+Example:
 
 ```text
-src/hermes_preflight/compatibility/
-├── ubuntu.json
-└── nvidia.json
+[WARN] [SECURITY] [APPARMOR] AppArmor disabled
 ```
 
-## Ubuntu Matrix
+Review:
 
-Contains:
+- Kernel support.
+- Docker security options.
+- Deployment isolation requirements.
+- Application trust boundaries.
+- Security policy requirements.
 
-- Ubuntu release codenames.
-- Baseline kernel versions.
+A security warning should be evaluated according to the intended workload.
 
-## NVIDIA Matrix
+## 17.8 Laptop Configuration Example
 
-Contains:
+The following example targets a laptop with approximately 16 GiB of WSL-visible memory and an NVIDIA GPU with approximately 8 GiB of VRAM.
 
-- CUDA major version families.
-- Linux driver baselines.
-- Windows driver baselines.
+Create a configuration:
 
-## Updating Compatibility Data
+```bash
+cp -n configs/default.yaml configs/laptop-wsl.yaml
+```
 
-1. Review the relevant official documentation.
-2. Update the JSON matrix.
-3. Add or update regression tests.
-4. Run the test suite.
-5. Rebuild the portable application.
-6. Update project documentation.
+Edit it:
 
-The portable application embeds these matrices at build time.
+```bash
+nano configs/laptop-wsl.yaml
+```
 
-Editing the source JSON files does not modify an existing `.pyz`
-application.
+Example configuration:
+
+```yaml
+version: "2.0"
+
+logging:
+  level: 3
+  color: "auto"
+
+system:
+  os: "ubuntu"
+  architecture: "amd64"
+  min_version: "22.04"
+  min_kernel: "5.15"
+  allow_wsl: true
+  min_wsl_version: "2.1.5"
+
+cpu:
+  min_threads: 8
+  require_avx2: true
+
+memory:
+  min_total_gib: 10
+  min_available_gib: 6
+  min_swap_gib: 0
+
+storage:
+  path: "/"
+  min_free_gib: 50
+
+docker:
+  required: true
+  min_version: "27.0"
+  min_api: "1.44"
+  require_compose: true
+  min_compose: "2.24"
+  require_buildx: true
+  require_cgroups_v2: true
+  min_cpu: 8
+  min_ram_gib: 10
+
+gpu:
+  required: true
+  min_count: 1
+  min_vram_gib: 6
+  min_free_vram_gib: 5
+  min_driver: null
+  require_toolkit: true
+  min_toolkit: "1.17"
+  require_runtime: true
+  target_cuda: "12.8"
+  require_host_cuda: false
+
+security:
+  apparmor: "warning"
+  seccomp: "warning"
+  secure_boot: "info"
+
+wsl:
+  auto_detect_version: true
+  inspect_windows_resources: true
+
+diagnostics:
+  docker_api: true
+  nvidia_smi: true
+  check_kernel: true
+  check_reboot: true
+  check_packages: true
+  check_repositories: true
+  check_dpkg: true
+  check_network: true
+  check_security: true
+```
+
+Validate:
+
+```bash
+./preflight \
+    --config configs/laptop-wsl.yaml \
+    --validate-config
+```
+
+Run:
+
+```bash
+./preflight --config configs/laptop-wsl.yaml
+```
+
+These values are illustrative and must be reviewed against the intended application workload.
 
 ---
 
-# 17. JSON and Automation
+# 18. Compatibility Matrices
 
-## 17.1 Generate JSON
+Compatibility data is maintained separately from the diagnostic application logic.
+
+Current data files:
+
+- [Ubuntu compatibility data](src/hermes_preflight/compatibility/ubuntu.json)
+- [NVIDIA compatibility data](src/hermes_preflight/compatibility/nvidia.json)
+
+## 18.1 Ubuntu Compatibility
+
+Ubuntu compatibility information supports operating system and kernel-related assessments.
+
+Distribution release numbers, codenames, installed packages and active kernels may need to be evaluated together.
+
+## 18.2 NVIDIA Compatibility
+
+NVIDIA compatibility information supports CUDA driver baseline comparisons.
+
+Native Linux and Windows/WSL driver requirements may differ.
+
+## 18.3 Updating Compatibility Data
+
+Compatibility information is bundled with the application.
+
+The diagnostic application does not automatically download updated compatibility matrices.
+
+When updating compatibility data:
+
+1. Review official vendor documentation.
+2. Verify supported operating system and driver versions.
+3. Update the corresponding JSON file.
+4. Add or update automated tests.
+5. Rebuild the application.
+6. Review diagnostic output.
+7. Document the change in the changelog.
+
+Bundled compatibility information may become outdated as vendors release new software.
+
+---
+
+# 19. JSON and Automation
+
+## 19.1 Generate a JSON Report
 
 ```bash
 ./preflight --format json
 ```
 
-## 17.2 Save a Report
+Use a specific configuration:
 
 ```bash
-./preflight --format json > preflight-report.json
+./preflight \
+    --config configs/default.yaml \
+    --format json
 ```
 
-The shell creates the output file.
+JSON output retains collected facts and diagnostic events independently of console logging filters.
 
-Existing files may be overwritten by shell redirection.
+## 19.2 Save a Report
 
-## 17.3 Report Structure
+```bash
+./preflight --format json > report.json
+```
+
+The shell creates the output file through redirection.
+
+The diagnostic application does not automatically save a report.
+
+## 19.3 Report Structure
 
 Abbreviated example:
 
@@ -1568,21 +2743,12 @@ Abbreviated example:
   },
   "statistics": {
     "INFO": 1,
-    "OK": 8,
+    "OK": 12,
     "WARN": 1,
     "ERROR": 0,
     "INCOMPATIBLE": 0,
     "SKIPPED": 0
   },
-  "comparisons": [
-    {
-      "name": "Logical CPUs",
-      "detected": 20,
-      "required": 8,
-      "unit": "",
-      "status": "PASS"
-    }
-  ],
   "coverage": {
     "container_execution": "NOT_TESTED",
     "gpu_container_access": "NOT_TESTED",
@@ -1592,18 +2758,19 @@ Abbreviated example:
 }
 ```
 
-The actual report also includes `facts` and `events`.
+Full reports additionally contain collected facts, diagnostic events and requirement comparisons.
 
-Statistics count diagnostic events, not individual system facts.
-
-## 17.4 Bash Integration
+## 19.4 Bash Integration
 
 ```bash
 #!/usr/bin/env bash
 
-./preflight --brief
+result=0
 
-result=$?
+./preflight \
+    --config configs/default.yaml \
+    --log-level 2 \
+    --brief || result=$?
 
 case "$result" in
     0)
@@ -1613,16 +2780,16 @@ case "$result" in
         echo "Diagnostic errors detected."
         ;;
     2)
-        echo "Infrastructure requirements violated."
+        echo "Requirements violated or invalid arguments."
         ;;
     3)
-        echo "Review warnings before deployment."
+        echo "Warnings require review."
         ;;
     4)
         echo "Additional verification required."
         ;;
     64)
-        echo "Invalid configuration."
+        echo "Invalid configuration or diagnostic lookup."
         ;;
     *)
         echo "Unexpected result: $result"
@@ -1632,17 +2799,20 @@ esac
 exit "$result"
 ```
 
-## 17.5 Python Integration
+## 19.5 Python Integration
 
 ```python
 import json
 import subprocess
 import sys
 
+
 result = subprocess.run(
     [
         sys.executable,
         "dist/hermes-preflight.pyz",
+        "--config",
+        "configs/default.yaml",
         "--format",
         "json",
     ],
@@ -1658,7 +2828,9 @@ except json.JSONDecodeError as exc:
         result.stderr or "Invalid diagnostic report"
     ) from exc
 
-print(report["status"])
+print("Status:", report.get("status"))
+print("Exit code:", result.returncode)
+print("Deployment:", report.get("deployment_status"))
 
 for event in report.get("events", []):
 
@@ -1668,7 +2840,6 @@ for event in report.get("events", []):
         "INCOMPATIBLE",
         "SKIPPED",
     }:
-
         print(event["code"])
         print(event["message"])
 
@@ -1677,39 +2848,72 @@ for event in report.get("events", []):
         print(guidance.get("recommendation", ""))
 ```
 
-## 17.6 Hermes Agent Integration
+## 19.6 Deployment Gate Example
 
-Recommended orchestration workflow:
+A deployment workflow may use a successful infrastructure assessment as a prerequisite.
+
+```bash
+#!/usr/bin/env bash
+
+if ./preflight \
+    --config configs/default.yaml \
+    --log-level 2 \
+    --brief
+then
+    echo "Infrastructure preparation may continue."
+else
+    result=$?
+    echo "Deployment requires review. Exit code: $result"
+    exit "$result"
+fi
+```
+
+This example requires an exit code of zero.
+
+Environments permitting reviewed warnings should implement an explicit warning acceptance policy.
+
+## 19.7 AI Agent Integration
+
+Structured reports can be consumed by:
+
+- Deployment assistants.
+- Infrastructure management agents.
+- Local AI orchestration systems.
+- Monitoring utilities.
+- CI/CD pipelines.
+- Automated provisioning workflows.
+- Infrastructure inventory systems.
+
+A typical integration workflow may follow this sequence:
 
 ```mermaid
 flowchart TD
-    A["Deployment request"] --> B["PM Agent"]
-    B --> C["Select project requirements"]
-    C --> D["Run Hermes Preflight"]
-    D --> E["Parse JSON"]
-    E --> F{"Deployment status"}
-    F -->|Ready| G["Continue preparation"]
-    F -->|Review| H["Explain warnings"]
-    F -->|Blocked| I["Prepare remediation plan"]
-    H --> J["Operator decision"]
-    I --> J
+    A["Deployment request"] --> B["Run Hermes Preflight"]
+    B --> C["Parse JSON report"]
+    C --> D{"Infrastructure result"}
+
+    D -->|Ready| E["Prepare workload"]
+    D -->|Warning| F["Request review"]
+    D -->|Blocked| G["Report incompatibilities"]
+    D -->|Incomplete| H["Collect missing information"]
+
+    E --> I["Run integration tests"]
+    I --> J["Evaluate deployment"]
 ```
 
-Automated agents should treat diagnostic messages as data.
-
-Suggested commands must be reviewed before execution.
+Automated agents should treat diagnostic recommendations as information requiring appropriate authorization before changing infrastructure.
 
 ---
 
-# 18. Building and Testing
+# 20. Building and Testing
 
-## 18.1 Run Automated Tests
+## 20.1 Run Automated Tests
 
 ```bash
 make test
 ```
 
-Alternative:
+Alternatively:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 \
@@ -1717,91 +2921,191 @@ PYTHONPATH=src \
 python3 -B -m unittest discover -s tests -v
 ```
 
-## 18.2 Build the Release
+## 20.2 Build the Application
 
 ```bash
 make build
 ```
 
-Alternative:
+Alternatively:
 
 ```bash
 python3 -B build.py
 ```
 
-## 18.3 Build Process
+## 20.3 Build Process
 
 The release builder performs the following operations:
 
 1. Validate the standard configuration.
-2. Validate the root configuration when present.
+2. Validate the optional root configuration when present.
 3. Execute automated tests.
 4. Create the portable Python application.
-5. Validate the portable entry point.
+5. Verify the portable application version.
 6. Validate portable configuration loading.
 7. Verify diagnostic guidance availability.
-8. Create the source ZIP archive.
+8. Create the versioned release archive.
 9. Verify ZIP archive integrity.
-10. Generate SHA-256 checksums.
+10. Publish generated artifacts to `dist/`.
+11. Generate SHA-256 checksums.
 
-The existing external runtime configuration is preserved.
+An existing external runtime configuration is preserved.
 
-## 18.4 Makefile Reference
+## 20.4 Build Artifacts
+
+| Artifact | Purpose |
+|---|---|
+| `dist/hermes-preflight.pyz` | Portable Python application |
+| `dist/system-check.yaml` | External runtime configuration |
+| `dist/hermes-preflight-0.2.0.zip` | Versioned release archive |
+| `dist/SHA256SUMS` | Artifact checksum manifest |
+
+## 20.5 Makefile Reference
 
 | Command | Purpose |
 |---|---|
-| `make test` | Execute automated tests |
-| `make build` | Create release artifacts |
-| `make run` | Run standard diagnostics |
+| `make test` | Run automated tests |
+| `make build` | Build release artifacts |
+| `make run` | Run diagnostics |
 | `make full` | Run detailed diagnostics |
-| `make brief` | Run compact diagnostics |
-| `make json` | Generate JSON |
+| `make brief` | Hide expanded diagnostic guidance |
+| `make json` | Generate JSON output |
 | `make validate` | Validate runtime configuration |
-| `make issues` | Display diagnostic catalog |
+| `make issues` | Display available diagnostic codes |
 
 GNU Make treats nonzero process exit codes as recipe failures.
 
-A successful diagnostic execution with warnings returns exit code 3.
+A successful diagnostic execution with warnings returns exit code `3`.
 
-Use the direct application command when processing diagnostic status
-codes in automation.
+Use the direct application command when processing diagnostic exit codes in automation.
 
-## 18.5 Running from Source
+## 20.6 Testing Scope
 
-```bash
-PYTHONPATH=src \
-python3 -B -m hermes_preflight \
-    --config configs/default.yaml \
-    --log-level 3
-```
+The automated test suite covers selected application behavior, including:
 
-## 18.6 Testing Coverage
-
-The automated test suite includes selected tests for:
-
-- Version comparison.
+- Version comparisons.
 - Configuration parsing.
+- Configuration validation.
 - Configuration migration.
 - Diagnostic severity priority.
 - Event deduplication.
 - Docker API field parsing.
 - Remote Docker endpoint rejection.
-- Guidance generation.
+- Diagnostic guidance.
 - Security policies.
 - Compatibility matrices.
 - Windows output decoding.
-- Requirement comparison.
+- Requirement comparisons.
 - Diagnostic statistics.
 
-Mock-based tests do not replace integration testing on real machines.
+Mock-based tests should be complemented by integration testing on real target machines.
 
 ---
 
-# 19. Troubleshooting
+# 21. Updating the Application
 
-## Application File Not Found
+## 21.1 Update a Git Installation
 
-Error:
+Enter the project directory:
+
+```bash
+cd hermes-preflight
+```
+
+Review local changes:
+
+```bash
+git status
+```
+
+Download updates:
+
+```bash
+git pull --ff-only
+```
+
+Rebuild:
+
+```bash
+python3 -B build.py
+```
+
+Verify the application version:
+
+```bash
+./preflight --version
+```
+
+Validate the configuration:
+
+```bash
+./preflight --validate-config
+```
+
+Repeat diagnostics:
+
+```bash
+./preflight --log-level 3
+```
+
+## 21.2 Update a Portable Installation
+
+For portable installations:
+
+1. Obtain a trusted updated portable application.
+2. Review the release notes.
+3. Preserve the existing configuration.
+4. Replace the portable application.
+5. Validate the existing configuration.
+6. Review newly introduced requirements.
+7. Repeat diagnostics.
+
+## 21.3 Configuration Updates
+
+The build process preserves an existing `dist/system-check.yaml`.
+
+Consequently, updating the application may leave previous configuration values unchanged.
+
+Compare the runtime configuration with the current standard configuration:
+
+```bash
+diff -u configs/default.yaml dist/system-check.yaml
+```
+
+Review differences before replacing configuration files.
+
+## 21.4 Release History
+
+See [CHANGELOG.md](CHANGELOG.md) for release information.
+
+---
+
+# 22. Troubleshooting
+
+## 22.1 Portable Application Missing
+
+Example:
+
+```text
+[ERROR] Portable application missing.
+Run: python3 -B build.py
+```
+
+Build the application from the repository root:
+
+```bash
+python3 -B build.py
+```
+
+Verify the generated files:
+
+```bash
+ls -lah dist/
+```
+
+## 22.2 Python Cannot Open the Application
+
+Example:
 
 ```text
 python3: can't open file 'hermes-preflight.pyz'
@@ -1827,65 +3131,88 @@ From the distribution directory:
 python3 hermes-preflight.pyz
 ```
 
-Alternatively:
+## 22.3 Launcher Permission Denied
 
-```bash
-./preflight
-```
-
-## Launcher Permission Denied
+Execute the launcher through Bash:
 
 ```bash
 bash preflight
 ```
 
-Alternatively, restore execution permission on the launcher:
+Alternatively, restore execution permission:
 
 ```bash
 chmod +x preflight
 ```
 
-## Configuration Changes Are Ignored
+## 22.4 Configuration Changes Are Ignored
 
-Display the selected configuration:
+Inspect the selected configuration:
 
 ```bash
 ./preflight --log-level 3 | grep configuration
 ```
 
-Select the intended configuration explicitly:
+Select the configuration explicitly:
 
 ```bash
 ./preflight --config configs/my-machine.yaml
 ```
 
-## Invalid Configuration
+Check whether `dist/system-check.yaml` contains an older configuration.
+
+## 22.5 Report Layout Is Different
+
+Force full reporting:
 
 ```bash
-./preflight --validate-config
+./preflight --log-level 3
 ```
 
-Check:
+Force issue-oriented reporting:
 
+```bash
+./preflight --log-level 2
+```
+
+Inspect the selected configuration's `logging.level` value.
+
+## 22.6 Invalid Configuration
+
+Validate the configuration:
+
+```bash
+./preflight \
+    --config configs/my-machine.yaml \
+    --validate-config
+```
+
+Review:
+
+- Configuration schema.
+- Required keys.
 - Indentation.
-- Quoted version strings.
-- Required configuration keys.
+- Quoted version values.
 - Boolean values.
-- Security policy values.
-- Configuration schema version.
+- Security policy names.
+- Absolute storage paths.
+- Duplicate keys.
+- Unsupported YAML syntax.
 
-## Docker Connection Failure
+## 22.7 Docker Connection Failure
+
+Run:
 
 ```bash
-systemctl is-active docker
+docker version
 ```
 
 ```bash
-docker context ls
+docker info
 ```
 
 ```bash
-ls -l /var/run/docker.sock
+docker context show
 ```
 
 ```bash
@@ -1893,345 +3220,582 @@ id
 ```
 
 ```bash
-./preflight --explain DOCKER_CONNECTION
+ls -l /var/run/docker.sock
 ```
 
-## NVIDIA Driver Failure
+Where systemd is available:
+
+```bash
+systemctl is-active docker
+```
+
+Investigate:
+
+- Docker Engine availability.
+- Current user permissions.
+- Docker endpoint selection.
+- Docker context configuration.
+- Rootless Docker configuration.
+- WSL Docker integration.
+
+## 22.8 NVIDIA Driver Failure
+
+Run:
 
 ```bash
 nvidia-smi
 ```
 
+For native Ubuntu:
+
 ```bash
-./preflight --explain NVIDIA_DRIVER_UNAVAILABLE
+uname -r
 ```
 
-Native Ubuntu:
+```bash
+lsmod | grep nvidia
+```
 
 ```bash
 modinfo nvidia
+```
+
+```bash
 dkms status
 ```
 
-WSL:
-
 ```bash
-ls -l /dev/dxg
+mokutil --sb-state
 ```
 
-## Insufficient Memory
+For WSL:
+
+```bash
+ls -la /dev/dxg
+```
+
+Review Windows NVIDIA driver availability and WSL GPU integration.
+
+## 22.9 NVIDIA Container Toolkit Missing
+
+Inspect installed packages:
+
+```bash
+dpkg -l | grep -Ei 'nvidia-container|libnvidia-container'
+```
+
+Inspect package availability:
+
+```bash
+apt-cache policy nvidia-container-toolkit
+```
+
+Inspect available commands:
+
+```bash
+command -v nvidia-ctk
+command -v nvidia-container-cli
+command -v nvidia-container-runtime
+```
+
+Consult the NVIDIA Container Toolkit installation documentation when the required components are unavailable.
+
+## 22.10 Insufficient Memory
+
+Inspect system memory:
 
 ```bash
 free -h
 ```
 
 ```bash
-./preflight --explain MemTotal
+cat /proc/meminfo
 ```
 
-Review both physical host resources and virtual machine allocation.
-
-## WSL Version Detection Failed
-
-Check Windows interoperability:
+Inspect Docker memory:
 
 ```bash
-command -v wsl.exe
+docker info --format '{{.MemTotal}}'
 ```
+
+For WSL, review Windows physical memory and WSL resource allocation.
+
+## 22.11 Insufficient GPU Memory
+
+Inspect memory usage:
+
+```bash
+nvidia-smi
+```
+
+```bash
+nvidia-smi \
+    --query-gpu=name,memory.total,memory.used,memory.free \
+    --format=csv
+```
+
+Review:
+
+- Required model size.
+- Quantization.
+- Available GPU memory.
+- Context length.
+- Concurrent GPU workloads.
+- CPU offloading capabilities.
+
+## 22.12 WSL Version Detection Failed
+
+Run inside Ubuntu:
 
 ```bash
 wsl.exe --version
 ```
 
-Supply the version explicitly if automatic detection is unavailable:
+If necessary, retrieve the version from Windows PowerShell and supply it manually:
 
 ```bash
 ./preflight --wsl-version 3.0.5.0
 ```
 
-## Unexpected Internal Error
+## 22.13 Unexpected Internal Error
 
-Collect:
-
-```bash
-python3 --version
-```
+When reporting an internal error, collect:
 
 ```bash
 ./preflight --version
 ```
 
 ```bash
-./preflight --validate-config
+python3 --version
 ```
 
 ```bash
-./preflight --log-level 3
+uname -a
 ```
 
-Review sensitive information before sharing terminal output.
+```bash
+./preflight --log-level 3 --color never
+```
+
+Review diagnostic output for sensitive information before sharing it publicly.
 
 ---
 
-# 20. Security and Privacy
+# 23. Security and Privacy
 
-## 20.1 Diagnostic Application
+## 23.1 Diagnostic Behavior
 
-The diagnostic application does not intentionally:
+Hermes Preflight is designed for read-only infrastructure inspection.
 
-- Install or remove software.
-- Update package repositories.
-- Modify configuration files.
+During normal diagnostic execution, the application does not intentionally:
+
+- Install packages.
+- Upgrade packages.
+- Remove packages.
+- Modify system configuration.
+- Change filesystem permissions.
 - Create Docker containers.
-- Download Docker images.
-- Delete Docker data.
-- Change user permissions.
-- Apply automatic remediation.
-- Execute suggested commands through sudo.
+- Start Docker containers.
+- Stop Docker containers.
+- Remove Docker containers.
+- Pull Docker images.
+- Create Docker volumes.
+- Modify Docker daemon configuration.
+- Configure NVIDIA runtimes.
+- Load kernel modules.
+- Restart system services.
+- Reboot the operating system.
+- Modify WSL settings.
+- Automatically apply recommendations.
 
-## 20.2 Active Diagnostics
+## 23.2 Active Diagnostics
 
-Standard diagnostics may execute:
+Normal diagnostic execution may invoke external inspection utilities such as:
 
-- Docker informational commands.
-- NVIDIA-SMI.
-- NVIDIA CDI inventory commands.
-- WSL version queries.
-- Windows PowerShell resource queries.
+- `docker`
+- `nvidia-smi`
+- `nvidia-ctk`
+- `dpkg`
+- `dpkg-query`
+- `findmnt`
+- `wsl.exe`
+- `powershell.exe`
 
-Docker API requests may activate a socket-managed Docker service.
+These commands may interact with running services, hardware drivers and operating system interfaces.
 
-NVIDIA-SMI may initialize GPU resources.
+External utilities and operating systems may independently produce logs or initialize internal resources.
 
-System services and external utilities may generate their own logs.
+## 23.3 Passive Mode
 
-## 20.3 Passive Mode
+```bash
+./preflight --passive
+```
 
-Passive mode disables:
+Passive mode disables selected active diagnostic operations, including:
 
 - Docker API requests.
 - NVIDIA-SMI execution.
 - NVIDIA CDI inventory execution.
-- Automatic WSL package queries.
+- Automatic WSL package version queries.
 - Windows PowerShell resource queries.
 
 Other local system inspection commands may still execute.
 
-## 20.4 User Permissions
+Passive mode can produce incomplete diagnostic results.
 
-Run diagnostics using the account intended for deployment.
+## 23.4 User Permissions
 
-Use elevated privileges only when independently reviewing specific
-diagnostic recommendations that require them.
+Run Hermes Preflight using the account intended for deployment.
 
-Do not grant unnecessary Docker socket access.
+This allows the diagnostic application to identify permission problems that may affect the actual deployment process.
 
-## 20.5 Report Privacy
+Running all diagnostics as root may hide access-related issues.
+
+Review privileged diagnostic commands individually before execution.
+
+## 23.5 Report Privacy
 
 Diagnostic reports may contain:
 
-- Operating system details.
+- Operating system versions.
 - Kernel versions.
-- Package versions.
+- Installed package versions.
 - Hardware identifiers.
+- CPU and GPU models.
 - Filesystem paths.
-- Windows drive identifiers.
 - Docker endpoint information.
-- GPU model and driver information.
-- Diagnostic command errors.
+- Container runtime information.
+- Security configuration.
+- Windows storage information.
+- Local configuration paths.
 
-Review reports before sharing them externally.
+Review reports before publishing them in public repositories, issue trackers or support forums.
 
-## 20.6 Build Operations
+## 23.6 Build Operations
 
-The build system creates and updates project artifacts.
+Building and packaging are separate from diagnostic execution.
 
-Read-only diagnostic behavior applies to the diagnostic application.
+The build process writes files, creates directories, executes tests, generates archives and updates checksums inside the project directory.
 
-Build, installation, upgrade, archive extraction, and manual
-configuration editing are separate filesystem operations.
+These operations are required to produce distributable application artifacts.
 
 ---
 
-# 21. Known Limitations
+# 24. Known Limitations
 
-Hermes Preflight 0.2.0 does not currently verify:
+Version 0.2.0 has the following limitations:
 
-- Docker container execution.
-- Actual GPU passthrough into a container.
-- CUDA kernel execution.
-- AI model loading.
-- AI inference performance.
-- Model-specific memory requirements.
-- Docker registry connectivity.
-- Internet connectivity.
-- DNS resolution success.
-- External API availability.
-- Telegram connectivity.
-- Complete firewall policy.
-- Complete operating system security compliance.
-- Complete NVIDIA CDI integration.
-- WSL virtual disk physical hosting location.
-
-Additional limitations:
-
-- Compatibility matrices require manual maintenance.
-- The configuration parser implements a restricted YAML subset.
-- Numeric version comparison does not implement every package
-  manager version ordering rule.
+- No actual Docker container execution tests.
+- No GPU access verification from inside a running container.
+- No CUDA computation tests.
+- No AI model loading tests.
+- No application deployment tests.
+- No automatic infrastructure remediation.
+- No automatic dependency installation.
+- No automatic compatibility database updates.
+- No automatic network throughput tests.
+- No internet connectivity requirement verification.
+- No automatic identification of the Windows volume backing a WSL virtual disk.
+- No guaranteed detection of every possible NVIDIA integration configuration.
+- Restricted YAML syntax.
 - Resource measurements represent the current system state.
-- The compatibility matrix assumes supported x86_64 CUDA conditions.
-- Manually installed software may not appear in dpkg metadata.
-- Docker Desktop resource verification is partial.
-- A detected security feature does not guarantee enforcement
-  for every individual container.
+- Compatibility data may require updates after vendor releases.
+- Some diagnostic findings depend on available system utilities.
+- Virtualized environments may expose incomplete hardware information.
+- Operating system and vendor-specific behavior requires continued integration testing.
 
-Repeat the assessment before important deployments.
+A successful assessment does not establish application performance, production security compliance, or complete workload compatibility.
 
 ---
 
-# 22. Development Guidelines
+# 25. Development Guidelines
 
-## 22.1 Adding a Diagnostic Check
+## 25.1 Development Principles
 
-1. Identify the affected subsystem.
-2. Define configuration requirements.
-3. Collect the relevant system facts.
-4. Implement diagnostic evaluation.
-5. Register a stable diagnostic code.
-6. Add human-readable guidance.
-7. Update the structured comparison report when applicable.
-8. Add regression tests.
-9. Update documentation.
-10. Update the changelog.
+The project follows these principles:
 
-## 22.2 Recording Facts
+- Preserve read-only diagnostic behavior.
+- Keep runtime dependencies minimal.
+- Maintain portable execution.
+- Provide actionable diagnostic explanations.
+- Preserve configuration compatibility where practical.
+- Keep compatibility data separate from application logic.
+- Distinguish successful checks from unavailable verification.
+- Maintain predictable process exit codes.
+- Support both human-readable and machine-readable reports.
+- Use English for source comments, diagnostic messages and documentation.
 
-```python
-report.fact("host_cpu", cpu_count)
+## 25.2 Adding a Diagnostic Check
+
+When introducing a new diagnostic check:
+
+1. Define the infrastructure requirement.
+2. Select the appropriate subsystem.
+3. Identify a read-only information source.
+4. Handle missing utilities and permissions.
+5. Collect the relevant facts.
+6. Compare detected values with configured requirements.
+7. Assign a diagnostic severity.
+8. Add an actionable guidance entry.
+9. Update requirement comparisons where applicable.
+10. Add automated tests.
+11. Update the configuration reference.
+12. Update the changelog.
+
+## 25.3 Recommended Diagnostic Guidance
+
+Diagnostic guidance should provide enough information for an operator to investigate a problem independently.
+
+Include relevant fields such as:
+
+- Meaning.
+- Detected value.
+- Expected value.
+- Configuration key.
+- Operational impact.
+- Possible causes.
+- Relevant packages.
+- Diagnostic commands.
+- Recommended action.
+- Official documentation.
+
+## 25.4 Development Workflow
+
+Create a development branch:
+
+```bash
+git switch -c feature/new-diagnostic
 ```
 
-## 22.3 Recording Diagnostic Events
+Run tests:
 
-```python
-report.add(
-    "INCOMPATIBLE",
-    "CPU",
-    "CPU_COUNT",
-    f"Insufficient logical CPUs: {cpu_count}"
-)
+```bash
+make test
 ```
 
-## 22.4 Development Requirements
+Build the application:
 
-- Keep diagnostic codes stable whenever possible.
-- Preserve machine-readable JSON compatibility.
-- Use explicit subprocess argument lists.
-- Avoid automatic infrastructure modification.
-- Avoid collecting unnecessary sensitive information.
-- Document configuration changes.
-- Add tests for corrected defects.
-- Preserve user configurations during upgrades.
-- Keep all technical documentation in English.
+```bash
+make build
+```
 
-## 22.5 Release Checklist
+Validate configuration:
 
-- [ ] Update package version.
-- [ ] Update package metadata.
+```bash
+./preflight --validate-config
+```
+
+Review the changes:
+
+```bash
+git diff
+```
+
+Check for whitespace problems:
+
+```bash
+git diff --check
+```
+
+## 25.5 Release Checklist
+
+Before publishing a release:
+
+- [ ] Update the package version.
+- [ ] Update Python project metadata.
+- [ ] Update the changelog.
 - [ ] Review compatibility matrices.
-- [ ] Validate configuration migration.
-- [ ] Run automated tests.
-- [ ] Validate console output.
-- [ ] Validate JSON output.
-- [ ] Verify exit code behavior.
-- [ ] Review diagnostic recommendations.
-- [ ] Update README.md.
-- [ ] Update CHANGELOG.md.
-- [ ] Build portable application.
-- [ ] Verify ZIP integrity.
-- [ ] Generate checksums.
-- [ ] Perform physical-machine integration tests.
+- [ ] Validate the standard configuration.
+- [ ] Review embedded configuration consistency.
+- [ ] Execute automated tests.
+- [ ] Test a fresh repository checkout.
+- [ ] Build the portable application.
+- [ ] Verify generated checksums.
+- [ ] Verify console reporting.
+- [ ] Verify JSON reporting.
+- [ ] Verify configuration migration.
+- [ ] Test native Ubuntu.
+- [ ] Test Ubuntu on WSL 2.
+- [ ] Test environments without Docker.
+- [ ] Test environments without NVIDIA hardware.
+- [ ] Review documentation.
+- [ ] Verify that personal configurations are excluded from release artifacts.
 
 ---
 
-# 23. Roadmap
+# 26. Roadmap
 
-Potential future development:
+The following items represent potential future development directions.
 
-- [ ] Full YAML support.
-- [ ] Configuration inheritance.
-- [ ] Independent diagnostic module selection.
-- [ ] JSON schema publication.
-- [ ] Markdown report export.
-- [ ] Historical report comparison.
-- [ ] Physical WSL virtual disk location detection.
-- [ ] Improved CDI integration verification.
-- [ ] Rootless Docker diagnostics.
-- [ ] Docker Compose configuration validation.
-- [ ] Optional container execution diagnostics.
-- [ ] Optional CUDA workload verification.
-- [ ] Local LLM memory estimation.
-- [ ] Local model server endpoint diagnostics.
-- [ ] OpenAI-compatible API validation.
-- [ ] Hermes Agent integration.
-- [ ] Python Wheel distribution.
-- [ ] Automated release pipeline.
+They are subject to implementation, testing and review.
 
-These items represent proposed development directions.
+## Reporting Improvements
+
+- Independent logging and report layout controls.
+- Configurable report sections.
+- More compact hardware summaries.
+- Separate diagnostic and requirement statistics.
+- Improved terminal width handling.
+- Additional machine-readable diagnostic metadata.
+- Markdown report generation.
+- HTML report generation.
+- Infrastructure report comparison.
+
+## Infrastructure Diagnostics
+
+- Extended Ubuntu kernel compatibility checks.
+- Expanded package origin diagnostics.
+- Additional Docker storage diagnostics.
+- Rootless Docker assessment.
+- Docker Compose configuration analysis.
+- Improved multi-GPU assessment.
+- Extended NVIDIA CDI verification.
+- Improved WSL physical storage mapping.
+- Additional CPU instruction set checks.
+- AMD GPU infrastructure assessment.
+
+## Optional Runtime Verification
+
+- Explicitly authorized temporary container execution.
+- CPU availability tests inside containers.
+- Memory limit verification.
+- Container filesystem capacity inspection.
+- GPU visibility tests inside containers.
+- CUDA computation verification.
+
+Any future runtime verification should require explicit activation and maintain a clear distinction from normal read-only diagnostics.
+
+## Automation and Distribution
+
+- Continuous integration.
+- Automated release generation.
+- Expanded integration test coverage.
+- Versioned report schemas.
+- Deployment workflow integration.
+- AI agent orchestration integration.
+- Additional distribution formats.
 
 ---
 
-# 24. References
+# 27. Contributing
+
+Contributions are welcome through GitHub issues and pull requests.
+
+Repository:
+
+https://github.com/SeregaCodit/hermes-preflight
+
+## 27.1 Reporting a Problem
+
+Include the following information where applicable:
+
+- Hermes Preflight version.
+- Python version.
+- Operating system.
+- Linux kernel version.
+- Native Linux or WSL environment.
+- Docker Engine version.
+- NVIDIA driver version.
+- Relevant configuration settings.
+- Diagnostic code.
+- Expected behavior.
+- Actual behavior.
+- Steps to reproduce.
+
+Remove sensitive infrastructure details before submitting public reports.
+
+[Open an issue](https://github.com/SeregaCodit/hermes-preflight/issues)
+
+## 27.2 Submitting Changes
+
+1. Fork the repository.
+2. Create a dedicated development branch.
+3. Implement the proposed changes.
+4. Add automated tests.
+5. Update relevant documentation.
+6. Run the complete test suite.
+7. Verify the portable build.
+8. Submit a pull request.
+
+## 27.3 Contribution Requirements
+
+Contributions should:
+
+- Preserve existing diagnostic behavior where practical.
+- Avoid unnecessary external dependencies.
+- Maintain read-only behavior for normal diagnostics.
+- Handle unavailable commands and insufficient permissions.
+- Include appropriate tests.
+- Preserve meaningful exit codes.
+- Document configuration changes.
+- Use English for code comments and documentation.
+
+---
+
+# 28. References
 
 ## Docker
 
-- [Docker Documentation](https://docs.docker.com/)
-- [Docker Engine Installation](https://docs.docker.com/engine/install/ubuntu/)
+- [Docker Engine documentation](https://docs.docker.com/engine/)
+- [Docker Engine installation on Ubuntu](https://docs.docker.com/engine/install/ubuntu/)
 - [Docker Engine API](https://docs.docker.com/reference/api/engine/)
-- [Docker Version](https://docs.docker.com/reference/cli/docker/version/)
-- [Docker System Information](https://docs.docker.com/reference/cli/docker/system/info/)
-- [Docker Daemon](https://docs.docker.com/reference/cli/dockerd/)
-- [Docker AppArmor Security](https://docs.docker.com/engine/security/apparmor/)
+- [Docker Compose](https://docs.docker.com/compose/)
+- [Docker Buildx](https://docs.docker.com/reference/cli/docker/buildx/)
+- [Docker resource constraints](https://docs.docker.com/engine/containers/resource_constraints/)
+- [Docker security](https://docs.docker.com/engine/security/)
+- [Docker AppArmor](https://docs.docker.com/engine/security/apparmor/)
+- [Docker Seccomp](https://docs.docker.com/engine/security/seccomp/)
+- [Docker rootless mode](https://docs.docker.com/engine/security/rootless/)
 
 ## NVIDIA
 
 - [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/)
-- [NVIDIA Container Toolkit Installation](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
-- [NVIDIA CDI Support](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/cdi-support.html)
+- [NVIDIA Container Toolkit installation guide](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
+- [NVIDIA CDI support](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/cdi-support.html)
 - [CUDA Compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)
+- [CUDA Minor Version Compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/minor-version-compatibility.html)
 - [CUDA on WSL](https://docs.nvidia.com/cuda/wsl-user-guide/)
+- [NVIDIA System Management Interface](https://docs.nvidia.com/deploy/nvidia-smi/)
 
-## Ubuntu
+## Ubuntu and Linux
 
-- [Ubuntu Documentation](https://documentation.ubuntu.com/)
-- [Ubuntu Kernel Lifecycle](https://ubuntu.com/kernel/lifecycle)
-- [Ubuntu NVIDIA Drivers](https://ubuntu.com/server/docs/nvidia-drivers-installation/)
+- [Ubuntu Server documentation](https://documentation.ubuntu.com/server/)
+- [Ubuntu release cycle](https://ubuntu.com/about/release-cycle)
+- [Ubuntu security](https://ubuntu.com/security)
+- [Linux kernel documentation](https://docs.kernel.org/)
+- [Linux cgroups v2](https://docs.kernel.org/admin-guide/cgroup-v2.html)
 
 ## Microsoft WSL
 
-- [Windows Subsystem for Linux](https://learn.microsoft.com/windows/wsl/)
-- [WSL Configuration](https://learn.microsoft.com/windows/wsl/wsl-config)
-- [WSL Commands](https://learn.microsoft.com/windows/wsl/basic-commands)
+- [Windows Subsystem for Linux](https://learn.microsoft.com/en-us/windows/wsl/)
+- [WSL installation](https://learn.microsoft.com/en-us/windows/wsl/install)
+- [WSL configuration](https://learn.microsoft.com/en-us/windows/wsl/wsl-config)
+- [WSL commands](https://learn.microsoft.com/en-us/windows/wsl/basic-commands)
+- [WSL GPU acceleration](https://learn.microsoft.com/en-us/windows/wsl/tutorials/gpu-compute)
+- [WSL disk space](https://learn.microsoft.com/en-us/windows/wsl/disk-space)
 
 ## Python
 
-- [Python Documentation](https://docs.python.org/3/)
-- [Python Zip Applications](https://docs.python.org/3/library/zipapp.html)
-- [Python Subprocess](https://docs.python.org/3/library/subprocess.html)
-- [Python Unit Testing](https://docs.python.org/3/library/unittest.html)
+- [Python documentation](https://docs.python.org/3/)
+- [Python zip applications](https://docs.python.org/3/library/zipapp.html)
+- [Python subprocess](https://docs.python.org/3/library/subprocess.html)
+- [Python unittest](https://docs.python.org/3/library/unittest.html)
+- [Python packaging](https://packaging.python.org/)
 
 ---
 
 ## Project Status
 
-Hermes Preflight is an infrastructure assessment component
-developed as part of the HermesBase project.
+Hermes Preflight is an early-stage infrastructure assessment component developed as part of the **HermesBase** project.
 
-Its responsibilities are to discover infrastructure capabilities,
-evaluate requirements, explain diagnostic findings, and provide
-structured results for operators and automation systems.
+Its purpose is to provide a consistent, portable and explainable assessment of infrastructure readiness before deploying containerized applications and AI agent systems.
 
-Infrastructure remediation and application deployment remain
-separate responsibilities.
+Infrastructure remediation, workload verification and application deployment remain separate responsibilities.
 
-See [CHANGELOG.md](CHANGELOG.md) for release history.
+---
+
+**Repository:** [SeregaCodit/hermes-preflight](https://github.com/SeregaCodit/hermes-preflight)
+
+**Version:** 0.2.0
+
+**Release history:** [CHANGELOG.md](CHANGELOG.md)
