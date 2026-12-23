@@ -11,7 +11,7 @@ def matrix(name):
         raise ValueError(f"Unknown matrix: {name}")
 
     resource = (
-        files("hermes_preflight")
+        files("infra_preflight")
         .joinpath("compatibility")
         .joinpath(name + ".json")
     )

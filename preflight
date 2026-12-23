@@ -6,7 +6,7 @@ ROOT="$(
     cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P
 )" || exit 1
 
-APP="$ROOT/dist/hermes-preflight.pyz"
+APP="$ROOT/dist/infra-preflight.pyz"
 
 if [[ ! -f "$APP" ]]; then
 

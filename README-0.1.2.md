@@ -1,4 +1,4 @@
-# Hermes Preflight 0.1.2
+# Infra Preflight 0.1.2
 
 Read-only infrastructure diagnostics for Linux and WSL 2.
 
@@ -9,44 +9,44 @@ Read-only infrastructure diagnostics for Linux and WSL 2.
 
 ## Quick start
 
-    python3 dist/hermes-preflight.pyz
+    python3 dist/infra-preflight.pyz
 
 ## Full report
 
-    python3 dist/hermes-preflight.pyz --log-level 3
+    python3 dist/infra-preflight.pyz --log-level 3
 
 ## Compact report
 
-    python3 dist/hermes-preflight.pyz --brief
+    python3 dist/infra-preflight.pyz --brief
 
 ## Explain a diagnostic code
 
-    python3 dist/hermes-preflight.pyz --explain APPARMOR
+    python3 dist/infra-preflight.pyz --explain APPARMOR
 
 ## List known diagnostic codes
 
-    python3 dist/hermes-preflight.pyz --list-issues
+    python3 dist/infra-preflight.pyz --list-issues
 
 ## JSON report
 
-    python3 dist/hermes-preflight.pyz --format json
+    python3 dist/infra-preflight.pyz --format json
 
 ## Passive mode
 
-    python3 dist/hermes-preflight.pyz --passive
+    python3 dist/infra-preflight.pyz --passive
 
 Passive mode avoids Docker API and NVIDIA-SMI calls.
 
 ## Configuration
 
-    python3 dist/hermes-preflight.pyz --config system-check.yaml
+    python3 dist/infra-preflight.pyz --config system-check.yaml
 
 The application supports a restricted YAML subset.
 Use two spaces for nesting and double quotes for versions.
 
 ## WSL
 
-    python3 dist/hermes-preflight.pyz --wsl-version 3.0.5.0
+    python3 dist/infra-preflight.pyz --wsl-version 3.0.5.0
 
 Use the actual WSL package version reported by Windows.
 

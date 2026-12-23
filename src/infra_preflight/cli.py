@@ -1,4 +1,4 @@
-"""Hermes Preflight command-line interface."""
+"""Infra Preflight command-line interface."""
 
 import argparse
 import json
@@ -125,7 +125,7 @@ def diagnose(settings, passive=False, wsl_version=None):
 def main():
 
     parser = argparse.ArgumentParser(
-        description="Hermes Preflight infrastructure diagnostics"
+        description="Infra Preflight infrastructure diagnostics"
     )
 
     parser.add_argument(
@@ -368,7 +368,7 @@ def main():
     if level == 3:
 
         print("=" * 86)
-        print(f"HERMES PREFLIGHT {__version__}")
+        print(f"INFRA PREFLIGHT {__version__}")
         print("=" * 86)
 
         reporting.display_facts(report)

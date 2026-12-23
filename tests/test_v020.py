@@ -1,19 +1,19 @@
-"""Regression tests for Hermes Preflight 0.2.0."""
+"""Regression tests for Infra Preflight 0.2.0."""
 
 import copy
 import unittest
 
 from unittest.mock import patch
 
-from hermes_preflight import config
-from hermes_preflight.common import Report
-from hermes_preflight.compatibility import (
+from infra_preflight import config
+from infra_preflight.common import Report
+from infra_preflight.compatibility import (
     kernel_baselines,
     cuda_baselines,
 )
-from hermes_preflight.environment import decode_windows
-from hermes_preflight.reporting import comparisons, summary
-from hermes_preflight.security import evaluate
+from infra_preflight.environment import decode_windows
+from infra_preflight.reporting import comparisons, summary
+from infra_preflight.security import evaluate
 
 
 class ReleaseTests(unittest.TestCase):

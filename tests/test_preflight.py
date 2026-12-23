@@ -3,9 +3,9 @@ import unittest
 
 from unittest.mock import patch
 
-from hermes_preflight import config
-from hermes_preflight import docker
-from hermes_preflight.common import (
+from infra_preflight import config
+from infra_preflight import docker
+from infra_preflight.common import (
     Report,
     architecture,
     ge,
@@ -118,10 +118,10 @@ class TestReport(unittest.TestCase):
 
 class TestDocker(unittest.TestCase):
 
-    @patch("hermes_preflight.docker.storage")
-    @patch("hermes_preflight.docker.endpoint")
-    @patch("hermes_preflight.docker.shutil.which")
-    @patch("hermes_preflight.docker.run")
+    @patch("infra_preflight.docker.storage")
+    @patch("infra_preflight.docker.endpoint")
+    @patch("infra_preflight.docker.shutil.which")
+    @patch("infra_preflight.docker.run")
     def test_read_only_commands(
         self,
         command,
@@ -205,9 +205,9 @@ class TestDocker(unittest.TestCase):
                 {"version", "info", "compose", "buildx"}
             )
 
-    @patch("hermes_preflight.docker.endpoint")
-    @patch("hermes_preflight.docker.shutil.which")
-    @patch("hermes_preflight.docker.run")
+    @patch("infra_preflight.docker.endpoint")
+    @patch("infra_preflight.docker.shutil.which")
+    @patch("infra_preflight.docker.run")
     def test_reject_remote(self, run, which, endpoint):
 
         which.return_value = "/usr/bin/docker"

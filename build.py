@@ -1,4 +1,4 @@
-"""Offline release builder for Hermes Preflight."""
+"""Offline release builder for Infra Preflight."""
 
 import hashlib
 import json
@@ -20,8 +20,8 @@ DIST.mkdir(exist_ok=True)
 
 sys.path.insert(0, str(SRC))
 
-from hermes_preflight import __version__
-from hermes_preflight.config import load
+from infra_preflight import __version__
+from infra_preflight.config import load
 
 
 DEFAULT = ROOT / "configs/default.yaml"
@@ -75,9 +75,9 @@ with tempfile.TemporaryDirectory(
 
     stage = Path(temporary)
 
-    pyz = stage / "hermes-preflight.pyz"
+    pyz = stage / "infra-preflight.pyz"
 
-    archive = stage / f"hermes-preflight-{__version__}.zip"
+    archive = stage / f"infra-preflight-{__version__}.zip"
 
     config = stage / "system-check.yaml"
 
@@ -93,7 +93,7 @@ with tempfile.TemporaryDirectory(
 
         output.writestr(
             "__main__.py",
-            "from hermes_preflight.cli import main\n"
+            "from infra_preflight.cli import main\n"
             "raise SystemExit(main())\n"
         )
 
@@ -118,7 +118,7 @@ with tempfile.TemporaryDirectory(
 
         output.write(
             DEFAULT,
-            "hermes_preflight/system-check.yaml"
+            "infra_preflight/system-check.yaml"
         )
 
     def portable(*args):
@@ -154,7 +154,7 @@ with tempfile.TemporaryDirectory(
 
     print("[BUILD] Portable validation passed", flush=True)
 
-    prefix = f"hermes-preflight-{__version__}"
+    prefix = f"infra-preflight-{__version__}"
 
     with zipfile.ZipFile(
         archive,
@@ -192,7 +192,7 @@ with tempfile.TemporaryDirectory(
 
                 relative = path.relative_to(ROOT).as_posix()
 
-                if relative == "src/hermes_preflight/system-check.yaml":
+                if relative == "src/infra_preflight/system-check.yaml":
 
                     output.write(DEFAULT, f"{prefix}/{relative}")
 
@@ -217,7 +217,7 @@ with tempfile.TemporaryDirectory(
 
         output.write(
             pyz,
-            f"{prefix}/dist/hermes-preflight.pyz"
+            f"{prefix}/dist/infra-preflight.pyz"
         )
 
     with zipfile.ZipFile(archive) as release:
@@ -258,5 +258,5 @@ print()
 print("[SUCCESS] Build completed")
 
 print(f"Version: {__version__}")
-print(f"Portable: {DIST / 'hermes-preflight.pyz'}")
+print(f"Portable: {DIST / 'infra-preflight.pyz'}")
 print(f"Archive: {DIST / archive.name}")

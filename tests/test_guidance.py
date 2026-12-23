@@ -1,8 +1,8 @@
 import unittest
 
-from hermes_preflight.config import load
-from hermes_preflight.common import Report
-from hermes_preflight.guidance import (
+from infra_preflight.config import load
+from infra_preflight.common import Report
+from infra_preflight.guidance import (
     CATALOG,
     enrich,
     explain,

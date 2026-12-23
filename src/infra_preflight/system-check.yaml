@@ -1,5 +1,5 @@
 # ============================================================
-# Hermes Preflight
+# Infra Preflight
 # Configuration schema 2.0
 #
 # Standard GPU workstation requirements.
@@ -16,7 +16,7 @@
 version: "2.0"
 
 logging:
-  level: 2
+  level: 3
   color: "auto"
 
 system:

@@ -2,6 +2,19 @@
 
 ## 0.2.0
 
+### Project identity
+
+- Adopted Infra Preflight as the public project name.
+- Renamed the Python package to `infra_preflight`.
+- Renamed the Python distribution to `infra-preflight`.
+- Updated the portable application and release archive names.
+- Updated the command-line entry point and project documentation.
+- Preserved the existing configuration schema and launcher.
+- Synchronized standard configuration resources.
+- Standardized the default console logging level at 3.
+- Added package identity and configuration regression tests.
+
+
 ### Added
 
 - Configuration schema 2.0.

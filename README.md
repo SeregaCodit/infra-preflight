@@ -1,6 +1,6 @@
-# Hermes Preflight
+# Infra Preflight
 
-**Infrastructure readiness diagnostics for Docker-based AI workloads.**
+**Infrastructure readiness diagnostics for Linux, Docker, GPU and AI workloads.**
 
 ![Version](https://img.shields.io/badge/version-0.2.0-blue)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
@@ -15,7 +15,7 @@
 
 ## Overview
 
-Hermes Preflight is a portable, configuration-driven infrastructure diagnostic utility for evaluating computer readiness before deploying Docker-based applications, local AI agents, language models, and GPU-accelerated workloads.
+Infra Preflight is a portable, configuration-driven infrastructure diagnostic utility for evaluating computer readiness before deploying Docker-based applications, local AI agents, language models, and GPU-accelerated workloads.
 
 It collects system information, compares detected capabilities against configurable requirements, identifies incompatibilities, and provides actionable diagnostic guidance.
 
@@ -33,7 +33,7 @@ Typical use cases include:
 - Automating infrastructure readiness checks.
 - Preparing infrastructure for deployment of AI agent teams.
 
-Hermes Preflight is developed as part of the **HermesBase** project.
+Infra Preflight originated as an infrastructure diagnostic component of the **HermesBase** project and evolved into an independent deployment readiness utility.
 
 ### Project information
 
@@ -61,9 +61,9 @@ Hermes Preflight is developed as part of the **HermesBase** project.
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/SeregaCodit/hermes-preflight.git
+git clone https://github.com/SeregaCodit/infra-preflight.git
 
-cd hermes-preflight
+cd infra-preflight
 ```
 
 ### 2. Check Python
@@ -145,7 +145,7 @@ Exit code: 3
 
 > [!NOTE]
 > Infrastructure readiness does not guarantee successful application deployment.
-> Hermes Preflight 0.2.0 does not execute containers, perform CUDA computations, or load AI models.
+> Infra Preflight 0.2.0 does not execute containers, perform CUDA computations, or load AI models.
 
 ---
 
@@ -204,7 +204,7 @@ Common examples include:
 - Pending operating system maintenance.
 - Incomplete package management operations.
 
-Hermes Preflight provides a single diagnostic entry point for evaluating these conditions.
+Infra Preflight provides a single diagnostic entry point for evaluating these conditions.
 
 The main objectives are:
 
@@ -330,7 +330,7 @@ flowchart TD
 
 # 3. Supported Environments
 
-Hermes Preflight primarily targets Ubuntu-based environments.
+Infra Preflight primarily targets Ubuntu-based environments.
 
 | Environment | Status |
 |---|---|
@@ -415,7 +415,7 @@ They are configurable and should be reviewed for each deployment.
 
 # 4. Installation and Distribution
 
-Hermes Preflight supports several execution methods.
+Infra Preflight supports several execution methods.
 
 | Method | Recommended use |
 |---|---|
@@ -430,13 +430,13 @@ Hermes Preflight supports several execution methods.
 Clone the repository:
 
 ```bash
-git clone https://github.com/SeregaCodit/hermes-preflight.git
+git clone https://github.com/SeregaCodit/infra-preflight.git
 ```
 
 Enter the project directory:
 
 ```bash
-cd hermes-preflight
+cd infra-preflight
 ```
 
 Build the application:
@@ -472,7 +472,7 @@ A fresh Git checkout requires a build before using the launcher.
 After a successful build, the portable application is available at:
 
 ```text
-dist/hermes-preflight.pyz
+dist/infra-preflight.pyz
 ```
 
 The external runtime configuration is available at:
@@ -486,19 +486,19 @@ Copy these two files to the target computer.
 Open a terminal in the destination directory and execute:
 
 ```bash
-python3 hermes-preflight.pyz
+python3 infra-preflight.pyz
 ```
 
 To produce a full report:
 
 ```bash
-python3 hermes-preflight.pyz --log-level 3
+python3 infra-preflight.pyz --log-level 3
 ```
 
 To select a configuration explicitly:
 
 ```bash
-python3 hermes-preflight.pyz \
+python3 infra-preflight.pyz \
     --config system-check.yaml
 ```
 
@@ -513,19 +513,19 @@ No additional Python runtime packages are necessary.
 The build process generates a versioned archive.
 
 ```text
-dist/hermes-preflight-0.2.0.zip
+dist/infra-preflight-0.2.0.zip
 ```
 
 Extract the archive:
 
 ```bash
-unzip hermes-preflight-0.2.0.zip
+unzip infra-preflight-0.2.0.zip
 ```
 
 Enter the extracted directory:
 
 ```bash
-cd hermes-preflight-0.2.0
+cd infra-preflight-0.2.0
 ```
 
 Run diagnostics:
@@ -562,7 +562,7 @@ The application can run directly from the repository without creating a portable
 
 ```bash
 PYTHONPATH=src \
-python3 -B -m hermes_preflight \
+python3 -B -m infra_preflight \
     --config configs/default.yaml \
     --log-level 3
 ```
@@ -571,7 +571,7 @@ This method is useful when developing or debugging changes.
 
 ## 4.5 Optional Python Package Installation
 
-Developers may install Hermes Preflight into a virtual environment.
+Developers may install Infra Preflight into a virtual environment.
 
 Create the environment:
 
@@ -594,7 +594,7 @@ python3 -m pip install -e .
 Execute the installed command:
 
 ```bash
-hermes-preflight --config configs/default.yaml
+infra-preflight --config configs/default.yaml
 ```
 
 Editable installation may require Python build dependencies.
@@ -634,7 +634,7 @@ Checksum verification requires a trusted reference manifest when verifying exter
 The following structure represents a typical project directory after building the application.
 
 ```text
-hermes-preflight/
+infra-preflight/
 ├── .gitignore
 ├── README.md
 ├── CHANGELOG.md
@@ -645,7 +645,7 @@ hermes-preflight/
 ├── configs/
 │   └── default.yaml
 ├── src/
-│   └── hermes_preflight/
+│   └── infra_preflight/
 │       ├── __init__.py
 │       ├── __main__.py
 │       ├── cli.py
@@ -668,9 +668,9 @@ hermes-preflight/
 │   ├── test_guidance.py
 │   └── test_v020.py
 └── dist/
-    ├── hermes-preflight.pyz
+    ├── infra-preflight.pyz
     ├── system-check.yaml
-    ├── hermes-preflight-0.2.0.zip
+    ├── infra-preflight-0.2.0.zip
     └── SHA256SUMS
 ```
 
@@ -741,19 +741,19 @@ Repository launcher:
 Portable application:
 
 ```bash
-python3 hermes-preflight.pyz [OPTIONS]
+python3 infra-preflight.pyz [OPTIONS]
 ```
 
 Direct source execution:
 
 ```bash
-PYTHONPATH=src python3 -B -m hermes_preflight [OPTIONS]
+PYTHONPATH=src python3 -B -m infra_preflight [OPTIONS]
 ```
 
 Installed Python package:
 
 ```bash
-hermes-preflight [OPTIONS]
+infra-preflight [OPTIONS]
 ```
 
 ## 6.2 Argument Reference
@@ -913,7 +913,7 @@ Another example:
 
 # 7. Configuration
 
-Hermes Preflight uses a restricted YAML configuration format.
+Infra Preflight uses a restricted YAML configuration format.
 
 The configuration defines deployment requirements and diagnostic behavior.
 
@@ -942,7 +942,7 @@ dist/system-check.yaml
 | `configs/default.yaml` | Standard workstation configuration and portable build source |
 | `configs/my-machine.yaml` | User-created configuration |
 | `dist/system-check.yaml` | External portable runtime configuration |
-| `src/hermes_preflight/system-check.yaml` | Python package configuration resource |
+| `src/infra_preflight/system-check.yaml` | Python package configuration resource |
 | `system-check.yaml` | Optional root configuration or generated archive template |
 
 The repository launcher does not automatically select the root `system-check.yaml`.
@@ -1045,7 +1045,7 @@ New configurations should use schema `2.0`.
 
 ## 7.7 Supported YAML Syntax
 
-Hermes Preflight uses a restricted YAML parser implemented with the Python standard library.
+Infra Preflight uses a restricted YAML parser implemented with the Python standard library.
 
 Supported features include:
 
@@ -1371,7 +1371,7 @@ Set requirements according to the actual memory needs of the workload.
 
 # 9. Security Policies
 
-Hermes Preflight supports configurable security assessment policies.
+Infra Preflight supports configurable security assessment policies.
 
 ```yaml
 security:
@@ -1474,7 +1474,7 @@ Security policies should reflect the requirements of the intended deployment env
 
 ## 10.1 Logging Levels
 
-Hermes Preflight provides three logging levels.
+Infra Preflight provides three logging levels.
 
 | Category | Level 1 | Level 2 | Level 3 |
 |---|:---:|:---:|:---:|
@@ -1539,7 +1539,7 @@ Different configurations can produce significantly different report layouts when
 In the current repository:
 
 - `configs/default.yaml` specifies logging level 3.
-- `src/hermes_preflight/system-check.yaml` specifies logging level 2.
+- `src/infra_preflight/system-check.yaml` specifies logging level 3.
 - The portable build embeds `configs/default.yaml`.
 - An existing `dist/system-check.yaml` is preserved during subsequent builds.
 
@@ -1736,7 +1736,7 @@ Additional integration tests are required to confirm actual workload execution.
 
 # 12. Exit Codes
 
-Hermes Preflight returns process exit codes suitable for shell scripts and automation.
+Infra Preflight returns process exit codes suitable for shell scripts and automation.
 
 | Exit code | Status | Meaning |
 |---:|---|---|
@@ -1765,7 +1765,7 @@ Automation requiring precise error classification should inspect structured JSON
 
 # 13. Diagnostic Guidance
 
-Hermes Preflight includes a diagnostic guidance catalog.
+Infra Preflight includes a diagnostic guidance catalog.
 
 The purpose of this catalog is to help operators understand and investigate infrastructure problems without reading the application source code.
 
@@ -2007,7 +2007,7 @@ A repository using `/` as its suite may represent a flat repository and should b
 
 # 15. Docker Diagnostics
 
-Hermes Preflight evaluates Docker infrastructure through local command-line and Docker Engine API information.
+Infra Preflight evaluates Docker infrastructure through local command-line and Docker Engine API information.
 
 The application does not require a local Docker image.
 
@@ -2201,7 +2201,7 @@ flowchart TD
     F --> G["CUDA workload"]
 ```
 
-Hermes Preflight evaluates the available infrastructure information.
+Infra Preflight evaluates the available infrastructure information.
 
 Actual GPU access from a running container and CUDA workload execution remain separate verification steps.
 
@@ -2230,7 +2230,7 @@ index, name, driver_version, memory.total, memory.free
 
 ## 16.2 GPU Memory
 
-Hermes Preflight reports GPU memory in MiB and GiB.
+Infra Preflight reports GPU memory in MiB and GiB.
 
 Illustrative output:
 
@@ -2394,7 +2394,7 @@ Enable this requirement when the deployment depends on host-side CUDA developmen
 
 # 17. WSL 2 Support
 
-Hermes Preflight includes environment-specific diagnostics for Ubuntu running inside Windows Subsystem for Linux.
+Infra Preflight includes environment-specific diagnostics for Ubuntu running inside Windows Subsystem for Linux.
 
 ## 17.1 Automatic WSL Detection
 
@@ -2479,7 +2479,7 @@ Changes to WSL allocation settings may require restarting WSL.
 
 A WSL shutdown can interrupt running distributions and container workloads.
 
-Hermes Preflight does not change WSL settings or restart WSL.
+Infra Preflight does not change WSL settings or restart WSL.
 
 ## 17.5 WSL Storage
 
@@ -2654,8 +2654,8 @@ Compatibility data is maintained separately from the diagnostic application logi
 
 Current data files:
 
-- [Ubuntu compatibility data](src/hermes_preflight/compatibility/ubuntu.json)
-- [NVIDIA compatibility data](src/hermes_preflight/compatibility/nvidia.json)
+- [Ubuntu compatibility data](src/infra_preflight/compatibility/ubuntu.json)
+- [NVIDIA compatibility data](src/infra_preflight/compatibility/nvidia.json)
 
 ## 18.1 Ubuntu Compatibility
 
@@ -2810,7 +2810,7 @@ import sys
 result = subprocess.run(
     [
         sys.executable,
-        "dist/hermes-preflight.pyz",
+        "dist/infra-preflight.pyz",
         "--config",
         "configs/default.yaml",
         "--format",
@@ -2888,7 +2888,7 @@ A typical integration workflow may follow this sequence:
 
 ```mermaid
 flowchart TD
-    A["Deployment request"] --> B["Run Hermes Preflight"]
+    A["Deployment request"] --> B["Run Infra Preflight"]
     B --> C["Parse JSON report"]
     C --> D{"Infrastructure result"}
 
@@ -2955,9 +2955,9 @@ An existing external runtime configuration is preserved.
 
 | Artifact | Purpose |
 |---|---|
-| `dist/hermes-preflight.pyz` | Portable Python application |
+| `dist/infra-preflight.pyz` | Portable Python application |
 | `dist/system-check.yaml` | External runtime configuration |
-| `dist/hermes-preflight-0.2.0.zip` | Versioned release archive |
+| `dist/infra-preflight-0.2.0.zip` | Versioned release archive |
 | `dist/SHA256SUMS` | Artifact checksum manifest |
 
 ## 20.5 Makefile Reference
@@ -3009,7 +3009,7 @@ Mock-based tests should be complemented by integration testing on real target ma
 Enter the project directory:
 
 ```bash
-cd hermes-preflight
+cd infra-preflight
 ```
 
 Review local changes:
@@ -3108,7 +3108,7 @@ ls -lah dist/
 Example:
 
 ```text
-python3: can't open file 'hermes-preflight.pyz'
+python3: can't open file 'infra-preflight.pyz'
 ```
 
 Verify the working directory:
@@ -3122,13 +3122,13 @@ ls -lah dist/
 From the project root:
 
 ```bash
-python3 dist/hermes-preflight.pyz
+python3 dist/infra-preflight.pyz
 ```
 
 From the distribution directory:
 
 ```bash
-python3 hermes-preflight.pyz
+python3 infra-preflight.pyz
 ```
 
 ## 22.3 Launcher Permission Denied
@@ -3385,7 +3385,7 @@ Review diagnostic output for sensitive information before sharing it publicly.
 
 ## 23.1 Diagnostic Behavior
 
-Hermes Preflight is designed for read-only infrastructure inspection.
+Infra Preflight is designed for read-only infrastructure inspection.
 
 During normal diagnostic execution, the application does not intentionally:
 
@@ -3445,7 +3445,7 @@ Passive mode can produce incomplete diagnostic results.
 
 ## 23.4 User Permissions
 
-Run Hermes Preflight using the account intended for deployment.
+Run Infra Preflight using the account intended for deployment.
 
 This allows the diagnostic application to identify permission problems that may affect the actual deployment process.
 
@@ -3683,13 +3683,13 @@ Contributions are welcome through GitHub issues and pull requests.
 
 Repository:
 
-https://github.com/SeregaCodit/hermes-preflight
+https://github.com/SeregaCodit/infra-preflight
 
 ## 27.1 Reporting a Problem
 
 Include the following information where applicable:
 
-- Hermes Preflight version.
+- Infra Preflight version.
 - Python version.
 - Operating system.
 - Linux kernel version.
@@ -3704,7 +3704,7 @@ Include the following information where applicable:
 
 Remove sensitive infrastructure details before submitting public reports.
 
-[Open an issue](https://github.com/SeregaCodit/hermes-preflight/issues)
+[Open an issue](https://github.com/SeregaCodit/infra-preflight/issues)
 
 ## 27.2 Submitting Changes
 
@@ -3786,7 +3786,7 @@ Contributions should:
 
 ## Project Status
 
-Hermes Preflight is an early-stage infrastructure assessment component developed as part of the **HermesBase** project.
+Infra Preflight is an independent, early-stage infrastructure assessment utility for Linux, Docker and GPU-enabled deployment environments.
 
 Its purpose is to provide a consistent, portable and explainable assessment of infrastructure readiness before deploying containerized applications and AI agent systems.
 
@@ -3794,7 +3794,7 @@ Infrastructure remediation, workload verification and application deployment rem
 
 ---
 
-**Repository:** [SeregaCodit/hermes-preflight](https://github.com/SeregaCodit/hermes-preflight)
+**Repository:** [SeregaCodit/infra-preflight](https://github.com/SeregaCodit/infra-preflight)
 
 **Version:** 0.2.0
 

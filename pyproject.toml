@@ -3,17 +3,17 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "hermes-preflight"
+name = "infra-preflight"
 version = "0.2.0"
-description = "Read-only infrastructure diagnostics for HermesBase"
+description = "Read-only infrastructure readiness diagnostics for Linux, Docker and GPU workloads"
 requires-python = ">=3.10"
 dependencies = []
 
 [project.scripts]
-hermes-preflight = "hermes_preflight.cli:main"
+infra-preflight = "infra_preflight.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-hermes_preflight = ["system-check.yaml", "compatibility/*.json"]
+infra_preflight = ["system-check.yaml", "compatibility/*.json"]

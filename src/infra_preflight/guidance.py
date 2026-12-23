@@ -1,4 +1,4 @@
-"""Human-readable diagnostic guidance for Hermes Preflight.
+"""Human-readable diagnostic guidance for Infra Preflight.
 
 This module provides recommendations only.
 It never executes remediation commands.
@@ -140,7 +140,7 @@ register(
         "cat /proc/1/cgroup",
         "cat /proc/self/mountinfo",
     ],
-    "Run Hermes Preflight directly in the target Linux environment.",
+    "Run Infra Preflight directly in the target Linux environment.",
 )
 
 
@@ -759,11 +759,11 @@ register(
     "The affected diagnostic result cannot be trusted.",
     [
         "python3 --version",
-        "python3 dist/hermes-preflight.pyz --version",
-        "python3 dist/hermes-preflight.pyz --validate-config",
+        "python3 dist/infra-preflight.pyz --version",
+        "python3 dist/infra-preflight.pyz --validate-config",
     ],
     "Review the exception message and package version. "
-    "Report this as a possible Hermes Preflight defect.",
+    "Report this as a possible Infra Preflight defect.",
 )
 
 
@@ -837,8 +837,8 @@ def explain(code, facts, settings):
             "meaning": "A diagnostic condition requires investigation.",
             "impact": "The affected component may require attention.",
             "checks": [
-                "python3 dist/hermes-preflight.pyz --log-level 3",
-                "python3 dist/hermes-preflight.pyz --validate-config",
+                "python3 dist/infra-preflight.pyz --log-level 3",
+                "python3 dist/infra-preflight.pyz --validate-config",
             ],
             "recommendation": (
                 "Review the original diagnostic message, detected system "

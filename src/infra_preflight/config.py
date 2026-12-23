@@ -86,7 +86,7 @@ def parse(text):
 def defaults():
 
     return parse(
-        files("hermes_preflight")
+        files("infra_preflight")
         .joinpath("system-check.yaml")
         .read_text(encoding="utf-8")
     )
