@@ -2,14 +2,17 @@
 
 **Infrastructure readiness diagnostics for Linux, Docker, GPU and AI workloads.**
 
-![Version](https://img.shields.io/badge/version-0.2.0-blue)
+[![Release](https://img.shields.io/github/v/release/SeregaCodit/infra-preflight?include_prereleases)](https://github.com/SeregaCodit/infra-preflight/releases)
+[![Downloads](https://img.shields.io/github/downloads/SeregaCodit/infra-preflight/total)](https://github.com/SeregaCodit/infra-preflight/releases)
+[![Last Commit](https://img.shields.io/github/last-commit/SeregaCodit/infra-preflight)](https://github.com/SeregaCodit/infra-preflight/commits/main/)
+[![Issues](https://img.shields.io/github/issues/SeregaCodit/infra-preflight)](https://github.com/SeregaCodit/infra-preflight/issues)
+
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
-![Platform](https://img.shields.io/badge/platform-Ubuntu-orange)
+![Ubuntu](https://img.shields.io/badge/Ubuntu-supported-orange)
 ![WSL](https://img.shields.io/badge/WSL-2-blue)
 ![Docker](https://img.shields.io/badge/Docker-supported-2496ED)
 ![NVIDIA](https://img.shields.io/badge/NVIDIA-supported-76B900)
 ![Dependencies](https://img.shields.io/badge/Python_dependencies-none-green)
-![Status](https://img.shields.io/badge/status-early_development-yellow)
 
 ---
 
@@ -55,8 +58,136 @@ Infra Preflight originated as an infrastructure diagnostic component of the **He
 | Development status | Early development |
 
 ---
+## Download
+
+[**Download Infra Preflight**](https://github.com/SeregaCodit/infra-preflight/releases)
+
+Current public preview: **v0.2.0**
+
+| Artifact | Description | Download |
+|---|---|---|
+| `infra-preflight.pyz` | Standalone portable application | [Download](https://github.com/SeregaCodit/infra-preflight/releases/download/v0.2.0/infra-preflight.pyz) |
+| `system-check.yaml` | Standard configuration | [Download](https://github.com/SeregaCodit/infra-preflight/releases/download/v0.2.0/system-check.yaml) |
+| `infra-preflight-0.2.0.zip` | Complete release distribution | [Download](https://github.com/SeregaCodit/infra-preflight/releases/download/v0.2.0/infra-preflight-0.2.0.zip) |
+| `SHA256SUMS` | Artifact checksums | [Download](https://github.com/SeregaCodit/infra-preflight/releases/download/v0.2.0/SHA256SUMS) |
+
+---
 
 ## Quick Start
+
+Infra Preflight requires Python 3.10 or later.
+
+The portable application requires no additional Python packages,
+Docker images, or application installation.
+
+### Download the portable application
+
+```bash
+mkdir -p ~/infra-preflight
+
+cd ~/infra-preflight
+
+VERSION="v0.2.0"
+
+BASE_URL="https://github.com/SeregaCodit/infra-preflight/releases/download/${VERSION}"
+
+curl -fLO "${BASE_URL}/infra-preflight.pyz"
+
+curl -fLO "${BASE_URL}/system-check.yaml"
+
+curl -fLO "${BASE_URL}/SHA256SUMS"
+```
+
+### Verify downloaded files
+
+```bash
+sha256sum --ignore-missing -c SHA256SUMS
+```
+
+Confirm that both downloaded files are reported as `OK`.
+
+### Validate the configuration
+
+```bash
+python3 infra-preflight.pyz --validate-config
+```
+
+### Run infrastructure diagnostics
+
+```bash
+python3 infra-preflight.pyz
+```
+
+### Show warnings and errors
+
+```bash
+python3 infra-preflight.pyz --log-level 2
+```
+
+### Show critical issues only
+
+```bash
+python3 infra-preflight.pyz --log-level 1
+```
+
+### Generate a JSON report
+
+```bash
+python3 infra-preflight.pyz --format json
+```
+
+> [!NOTE]
+> The portable application contains an embedded default configuration.
+> An external YAML file is optional and allows customization of deployment requirements.
+
+> [!IMPORTANT]
+> The standard configuration targets a GPU workstation with at least
+> 16 GiB of system memory and 16 GiB of GPU memory.
+> Review these requirements before evaluating a laptop or a smaller system.
+
+---
+
+## Example Output
+
+```text
+INFRASTRUCTURE REQUIREMENTS
+
+Component              Detected          Required         Status
+Operating system       26.04             22.04            PASS
+Logical CPUs           20                8                PASS
+AVX2                   True              True             PASS
+Total RAM              15.62 GiB         10 GiB           PASS
+Available RAM          14.37 GiB         6 GiB            PASS
+Docker Engine          29.9.2            27.0             PASS
+Docker API             1.56              1.44             PASS
+Docker Compose         5.6.1             2.24             PASS
+Maximum GPU VRAM       7.996 GiB         6 GiB            PASS
+NVIDIA Toolkit         1.20.3            1.17             PASS
+
+SUBSYSTEM STATUS
+
+SYSTEM                 PASSED
+CPU                    PASSED
+MEMORY                 PASSED
+STORAGE                PASSED
+DOCKER                 PASSED
+GPU                    PASSED
+NETWORK                PASSED
+SECURITY               WARNING
+
+[RESULT] READY_WITH_WARNINGS
+[DEPLOYMENT] REVIEW_REQUIRED
+Exit code: 3
+```
+
+The example uses customized laptop requirements.
+
+---
+
+## Build from Source
+
+---
+## Build from Source
 
 ### 1. Clone the repository
 
@@ -666,7 +797,8 @@ infra-preflight/
 ├── tests/
 │   ├── test_preflight.py
 │   ├── test_guidance.py
-│   └── test_v020.py
+│   ├── test_v020.py
+│   └── test_rename.py
 └── dist/
     ├── infra-preflight.pyz
     ├── system-check.yaml
